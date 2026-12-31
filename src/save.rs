@@ -3,6 +3,7 @@
 //! Players have files in this format. When you change it, old files must still load.
 
 use crate::config::{BLAST_LEVELS, DIFFICULTIES, TOP_LEVEL};
+use crate::draw::Skin;
 use crate::text;
 use crate::world::{Body, World};
 use std::io::Read;
@@ -27,6 +28,7 @@ pub struct Settings {
     pub difficulty: usize,
     /// Code of a language in `text::LANGUAGES`. None means the language of the phone.
     pub language: Option<&'static str>,
+    pub skin: Skin,
 }
 
 impl Default for Settings {
@@ -38,6 +40,7 @@ impl Default for Settings {
             blast_level: TOP_LEVEL,
             difficulty: 0,
             language: None,
+            skin: Skin::Classic,
         }
     }
 }
@@ -93,18 +96,20 @@ fn path() -> Option<PathBuf> {
 
 /// Second line: best score for 2048, sound, vibration, music, blast setting, the other best
 /// scores of the easiest difficulty, difficulty, then all best scores of the harder ones,
-/// and the language, or "auto".
+/// the language, or "auto", and the skin.
 /// The order looks odd because new values were only ever added at the end.
 /// After that comes the unfinished game; a lost game is left out.
 fn encode(bests: Bests, settings: Settings, world: &World) -> String {
-    let Settings { sound, vibrate, music, blast_level, difficulty, language } = settings;
+    let Settings { sound, vibrate, music, blast_level, difficulty, language, skin } = settings;
     let [off, b128, b256, b512, b1024, b2048] = bests.0[0];
     let harder: String = bests.0[1..].iter().flatten().map(|best| format!(" {best}")).collect();
     let flags = format!("{} {} {}", sound as u8, vibrate as u8, music as u8);
     let game = if world.loss.is_none() { world.to_text() } else { String::new() };
-    let language = language.unwrap_or("auto");
+    let (language, skin) = (language.unwrap_or("auto"), skin.code());
     let easiest = format!("{off} {b128} {b256} {b512} {b1024}");
-    format!("{HEADER}\n{b2048} {flags} {blast_level} {easiest} {difficulty}{harder} {language}\n{game}")
+    format!(
+        "{HEADER}\n{b2048} {flags} {blast_level} {easiest} {difficulty}{harder} {language} {skin}\n{game}"
+    )
 }
 
 fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
@@ -129,6 +134,7 @@ fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
         *best = values.next().and_then(|v| v.parse().ok()).unwrap_or(0);
     }
     let language = values.next().and_then(text::find).map(|t| t.code);
+    let skin = values.next().and_then(Skin::find).unwrap_or_default();
     let settings = Settings {
         sound,
         music,
@@ -136,6 +142,7 @@ fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
         blast_level: blast_level.unwrap_or(TOP_LEVEL),
         difficulty: difficulty.unwrap_or(0),
         language,
+        skin,
     };
 
     let mut world = World::from_text(game);
@@ -166,6 +173,7 @@ mod tests {
             blast_level: 8,
             difficulty: 2,
             language: Some("ja"),
+            skin: Skin::Fruit,
         };
         let bests = Bests([[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18]]);
         let (loaded, kept, game) = decode(&encode(bests, settings, &w)).unwrap();
@@ -205,6 +213,9 @@ mod tests {
         let (bests, settings, _) = decode(&format!("{HEADER}\n{numbers}\n")).unwrap();
         assert_eq!(bests, Bests([[1, 2, 3, 4, 5, 6], [7; 6], [8; 6]]));
         assert_eq!(settings, Settings { blast_level: 9, difficulty: 2, ..Settings::default() });
+        // Version 1.2.0 did not know the skins.
+        let (_, settings, _) = decode(&format!("{HEADER}\n{numbers} ko\n")).unwrap();
+        assert_eq!((settings.language, settings.skin), (Some("ko"), Skin::Classic));
     }
 
     #[test]

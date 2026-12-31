@@ -21,6 +21,16 @@
 - 合成到 2048，球会越晃越厉害，最后整颗炸开，一下加 20480 分。等不及的话，可以在暂停菜单里改成 128 就炸。
 - 下面的球堆得过了虚线，或者上方的球挤出了屏幕，就结束。没有关卡，也没有体力，只和自己的最高分较劲。
 
+## 皮肤
+
+看腻了纯色球，就换个皮肤：星球从谷神星一路合到太阳，水果从蓝莓合到西瓜，小表情被压扁时脸也跟着变形。在暂停菜单里换，随时生效。
+
+<p>
+  <img src="docs/images/skin-planets.png" width="24%" alt="星球皮肤">
+  <img src="docs/images/skin-fruit.png" width="24%" alt="水果皮肤">
+  <img src="docs/images/skin-faces.png" width="24%" alt="小表情皮肤">
+</p>
+
 ## 特点
 
 - 游戏里的文字有 9 种语言：中文、英语、日语、韩语、西班牙语、法语、德语、葡萄牙语、俄语。默认跟随手机，也可以在暂停菜单里换。
@@ -62,4 +72,4 @@
 
 ## 许可
 
-代码、音乐和音效使用 [MIT 许可](LICENSE)。字体是站酷快乐体、M PLUS Rounded 1c 和 Jua，都使用 [SIL 开放字体许可](assets/font-OFL.txt)。用到的其他库见 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。
+代码、音乐、音效和皮肤图片使用 [MIT 许可](LICENSE)。字体是站酷快乐体、M PLUS Rounded 1c 和 Jua，都使用 [SIL 开放字体许可](assets/font-OFL.txt)。用到的其他库见 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。

@@ -1,9 +1,11 @@
 //! Container, balls and aiming line.
 
-use super::style::{ball_color, darker, BALL_TEXT, CONTAINER, DASHED_LINE, PANEL, RED, WALL};
+use super::ball::{draw_number, draw_shape, Look, Shape};
+use super::skins::LoadedSkin;
+use super::style::{CONTAINER, DASHED_LINE, PANEL, RED, WALL};
 use super::View;
 use crate::config::*;
-use crate::world::{number, Body, World};
+use crate::world::{Body, World};
 use macroquad::prelude::*;
 
 /// Corners of the container, starting at the top left.
@@ -16,7 +18,7 @@ const CONTAINER_SHAPE: [Vec2; 6] = [
     vec2(LEFT, BOTTOM - BEVEL),
 ];
 
-pub fn draw_container_and_balls(view: &View, font: &Font, world: &World) {
+pub fn draw_container_and_balls(view: &View, font: &Font, skin: &LoadedSkin, world: &World) {
     clear_background(PANEL);
     let shape = CONTAINER_SHAPE;
     for i in 1..shape.len() - 1 {
@@ -30,7 +32,7 @@ pub fn draw_container_and_balls(view: &View, font: &Font, world: &World) {
     let held = world.aim.map(|a| a.ball);
     for waiting in [false, true] {
         for (i, ball) in world.balls.iter().enumerate().filter(|(_, b)| b.waiting == waiting) {
-            draw_ball(view, font, ball, held == Some(i));
+            draw_ball(view, font, skin, ball, held == Some(i));
         }
     }
 
@@ -61,44 +63,19 @@ fn draw_dashed_line(view: &View, color: Color) {
     }
 }
 
-fn draw_ball(view: &View, font: &Font, ball: &Body, held: bool) {
-    let color = ball_color(ball.level);
+fn draw_ball(view: &View, font: &Font, skin: &LoadedSkin, ball: &Body, held: bool) {
     // The held ball has a white edge. A ball about to lose the game blinks red.
     let blinking = ball.over > 0.3 && (ball.over * 4.0).fract() < 0.5;
-    let (edge, edge_width) = if held {
-        (WHITE, 6.0)
+    let look = if held {
+        Look { edge: Some(WHITE), edge_width: 6.0, ..Look::default() }
     } else if blinking {
-        (RED, 6.0)
+        Look { edge: Some(RED), edge_width: 6.0, ..Look::default() }
     } else {
-        (darker(color, 0.7), 3.0)
+        Look::default()
     };
-
-    // Cut every corner of the outline once to make it rounder.
-    let points: Vec<Vec2> = ball.points().map(|p| view.to_screen(p)).collect();
-    let mut outline = Vec::with_capacity(points.len() * 2);
-    for (i, &a) in points.iter().enumerate() {
-        let b = points[(i + 1) % points.len()];
-        outline.push(a.lerp(b, 0.25));
-        outline.push(a.lerp(b, 0.75));
-    }
-
-    // First the whole ball in the edge color, then a slightly smaller one in its own color.
-    let center = view.to_screen(ball.center());
-    for (size, color) in [(1.0, edge), (1.0 - edge_width / ball.radius(), color)] {
-        for (i, &a) in outline.iter().enumerate() {
-            let b = outline[(i + 1) % outline.len()];
-            draw_triangle(center, center.lerp(a, size), center.lerp(b, size), color);
-        }
-    }
-
-    let text = number(ball.level).to_string();
-    view.text(font, &text, ball.center(), number_size(&text, ball.radius()), BALL_TEXT);
-}
-
-/// Text size for the number on a ball. Long numbers are smaller, so that they fit.
-pub fn number_size(text: &str, radius: f32) -> f32 {
-    let fit = if text.len() < 4 { 1.7 } else { 1.4 };
-    radius * fit / (text.len() as f32).sqrt()
+    let shape = Shape::of(ball);
+    draw_shape(view, skin, ball.level, &shape, look);
+    draw_number(view, font, skin, ball.level, &shape, ball.radius(), 1.0);
 }
 
 /// Dots along the expected path and a power bar at the top, both green to red with more power.

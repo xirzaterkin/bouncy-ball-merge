@@ -36,6 +36,7 @@ Without `KEYSTORE`, a test key is made automatically. An app signed with it is o
 | Colors of balls and buttons | `src/draw/style.rs` |
 | Place and look of the buttons | `src/ui.rs` |
 | Text on the screen, translations | The file of that language in `src/text/`; new characters need new font files, see below |
+| Pictures of a skin | Replace the files in `assets/skins/`, or change `tools/make_skins.py` and run it |
 | Effect of a merge | `src/draw/burst.rs` |
 | Effect of the big blast | `src/draw/finale.rs` |
 | Volume and pitch of sounds, strength of vibration | "Sound and vibration" in `src/config.rs` |
@@ -68,6 +69,15 @@ The compiler checks that `press` handles every button, so you cannot forget one.
 2. `src/text/mod.rs`: add `mod it;` at the top and add the language to `LANGUAGES`. If a text is missing, the game does not compile.
 3. Update the fonts as described in the next section. For letters that none of the three fonts has, such as Thai, also add a font to `Typeface`, `src/draw/fonts.rs` and `tools/make_font.py`.
 4. The language menu is full with its 10 places. For more, change `language_rect` in `src/ui.rs`.
+
+### Example 5: another skin
+
+1. Make a folder in `assets/skins/` with 12 square pictures, from `1.png` and `2.png` to `2048.png`. The ball must fill the whole picture. Do not draw the numbers. About 640 pixels are enough for the big balls.
+2. `src/draw/skins.rs`: add the skin to `Skin` and `SKINS`, and fill in `code` and `pictures` like for the others.
+3. `src/text/`: add its name to `skins` in every language, then update the fonts. If a language is missing, the game does not compile.
+4. The skin menu is full with its 4 places. For more, change `skin_rect` and the place of the preview below it in `src/ui.rs`.
+
+Only use pictures you made yourself, or pictures whose license allows them in an open source project.
 
 ## Easy mistakes
 

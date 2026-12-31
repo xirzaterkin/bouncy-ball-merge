@@ -57,7 +57,9 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 | File | What it does |
 | --- | --- |
 | `mod.rs` | The order of drawing, from back to front |
-| `scene.rs` | Container, dashed line, balls, aiming line |
+| `scene.rs` | Container, dashed line, aiming line, and the order of drawing the balls |
+| `ball.rs` | One ball: outline, color or picture, number |
+| `skins.rs` | Which skins there are, and loading their pictures |
 | `burst.rs` | Smoke, rays and flames of a merge, and the combo text |
 | `finale.rs` | Charging, jelly and confetti of the big blast |
 | `fonts.rs` | Loads the three font files and decides which language uses which |
@@ -76,8 +78,9 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 | `android/res/` | Icon, app name, sounds and music |
 | `android/build-apk.sh` | Builds the Android app |
 | `assets/` | The three font files and their license |
+| `assets/skins/` | Pictures of the skins: one folder for each skin, one file for each number |
 | `docs/` | Documentation, with the same content in Chinese and English |
-| `tools/` | Small programs that make the sounds, music, font and license list; rarely needed |
+| `tools/` | Small programs that make the sounds, music, skin pictures, fonts and license list; rarely needed |
 
 ## How the soft balls work
 

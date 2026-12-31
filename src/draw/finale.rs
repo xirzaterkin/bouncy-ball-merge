@@ -2,12 +2,13 @@
 //! jelly and confetti that fill the screen. When it starts and what it does to the
 //! game is in `world/finale.rs`.
 
+use super::ball::{draw_number, draw_shape, Look, Shape};
 use super::motion::{ease, jelly, span, vary};
-use super::scene::number_size;
+use super::skins::LoadedSkin;
 use super::style::*;
 use super::view::{Outline, View};
 use crate::config::*;
-use crate::world::{charge_time, grade, number, show_time, Finale, World};
+use crate::world::{charge_time, grade, show_time, Finale, World};
 use macroquad::prelude::*;
 use std::f32::consts::TAU;
 
@@ -16,10 +17,10 @@ const PINK: u32 = 0xff9ad5;
 /// Jelly drops bounce at this height.
 const FLOOR: f32 = 935.0;
 
-pub fn draw(view: &View, font: &Font, world: &World) {
+pub fn draw(view: &View, font: &Font, skin: &LoadedSkin, world: &World) {
     if let Some(finale) = &world.finale {
         if finale.is_charging() {
-            draw_charge(view, font, finale);
+            draw_charge(view, font, skin, finale);
         } else {
             draw_blast(view, font, finale);
         }
@@ -41,7 +42,7 @@ pub fn shake(world: &World) -> Vec2 {
     vec2((age * 88.0).sin(), (age * 71.0 + 1.0).cos()) * size * (0.5 + 0.5 * grade(finale.level))
 }
 
-fn draw_charge(view: &View, font: &Font, finale: &Finale) {
+fn draw_charge(view: &View, font: &Font, skin: &LoadedSkin, finale: &Finale) {
     let t = finale.age;
     let r = finale.radius;
     // From 0 to 1 while it charges up.
@@ -60,12 +61,10 @@ fn draw_charge(view: &View, font: &Font, finale: &Finale) {
         let grow = 1.0 + i as f32 * 0.07 * charge * (1.2 + 0.4 * beat);
         view.ellipse(center, r * swell * grow, stretch, 64, hex(PINK, 0.13 * charge));
     }
-    let color = blend(ball_color(finale.level), hex(PINK, 1.0), charge * (0.75 + 0.2 * beat));
-    view.ellipse(center, r * swell, stretch, 64, darker(color, 0.72));
-    view.ellipse(center, r * swell - 5.0, stretch, 64, color);
-    let text = number(finale.level).to_string();
-    let zoom = swell * (1.0 + 0.06 * beat * charge);
-    view.text_zoomed(font, &text, center, number_size(&text, r), zoom, BALL_TEXT);
+    let shape = Shape::ellipse(center, r * swell, stretch);
+    let glow = (hex(PINK, 1.0), charge * (0.75 + 0.2 * beat));
+    draw_shape(view, skin, finale.level, &shape, Look { edge_width: 5.0, glow, ..Look::default() });
+    draw_number(view, font, skin, finale.level, &shape, r, swell * (1.0 + 0.06 * beat * charge));
 
     draw_sucked_in_dots(view, center, r, swell, t, charge);
 }

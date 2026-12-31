@@ -157,6 +157,22 @@ impl Body {
         self.points.iter().map(|p| p.pos)
     }
 
+    /// For each point, the direction from the center that it would have if the ball were round.
+    pub fn directions(&self) -> impl Iterator<Item = Vec2> + '_ {
+        let turn = self.turn(self.center());
+        self.points.iter().map(move |p| turn.rotate(p.rest).normalize_or_zero())
+    }
+
+    /// How far the ball has turned, as a direction: (1, 0) is not at all.
+    fn turn(&self, center: Vec2) -> Vec2 {
+        let (mut cos, mut sin) = (0.0, 0.0);
+        for p in &self.points {
+            cos += p.rest.dot(p.pos - center);
+            sin += p.rest.perp_dot(p.pos - center);
+        }
+        vec2(cos, sin).normalize_or_zero()
+    }
+
     /// Average of `f` over all points.
     fn mean(&self, f: impl Fn(&Point) -> Vec2) -> Vec2 {
         self.points.iter().map(f).sum::<Vec2>() / self.points.len() as f32
@@ -200,12 +216,7 @@ impl Body {
         // Round: find how far the ball has turned, then pull each point a little
         // towards its place on a circle turned the same way.
         let center = self.center();
-        let (mut cos, mut sin) = (0.0, 0.0);
-        for p in &self.points {
-            cos += p.rest.dot(p.pos - center);
-            sin += p.rest.perp_dot(p.pos - center);
-        }
-        let turn = vec2(cos, sin).normalize_or_zero();
+        let turn = self.turn(center);
         for p in &mut self.points {
             let target = center + turn.rotate(p.rest) * self.size;
             p.pos += (target - p.pos) * ROUNDNESS;

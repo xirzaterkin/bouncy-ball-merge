@@ -14,6 +14,7 @@ mod ru;
 mod zh;
 
 use crate::config::DIFFICULTIES;
+use crate::draw::SKINS;
 
 /// All languages, in the order of the language menu.
 pub const LANGUAGES: [&Texts; 9] = [
@@ -70,9 +71,15 @@ pub struct Texts {
     pub resume: &'static str,
     pub restart: &'static str,
     pub demo: &'static str,
+    /// Label of the skin button.
+    pub skin: &'static str,
     /// Label of the language button. Has the English word too, for players who chose a
     /// language they cannot read.
     pub language: &'static str,
+
+    // Skin menu.
+    /// Names of SKINS, in the same order.
+    pub skins: [&'static str; SKINS.len()],
 
     // Language menu.
     /// Use the language of the phone.

@@ -15,7 +15,7 @@ mod ui;
 mod world;
 
 use config::{AWAY_TIME, SAVE_EVERY};
-use draw::{Fonts, View};
+use draw::{Fonts, LoadedSkin, View};
 use game::Game;
 use input::{Input, Pointer};
 use macroquad::prelude::*;
@@ -50,6 +50,7 @@ async fn main_loop() {
     let fonts = Fonts::load();
     let mut input = Input::new();
     let mut game = Game::load();
+    let mut skin = LoadedSkin::load(game.settings.skin);
     let mut since_save = 0.0;
     let mut first_frame = true;
 
@@ -72,8 +73,11 @@ async fn main_loop() {
             since_save = 0.0;
         }
 
-        draw::draw_world(&view, &fonts, game.texts(), game.shown_world());
-        ui::draw(&view, &fonts, &game);
+        if skin.skin != game.settings.skin {
+            skin = LoadedSkin::load(game.settings.skin);
+        }
+        draw::draw_world(&view, &fonts, game.texts(), &skin, game.shown_world());
+        ui::draw(&view, &fonts, &skin, &game);
         next_frame().await;
     }
 }

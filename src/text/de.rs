@@ -24,7 +24,10 @@ pub const TEXTS: Texts = Texts {
     resume: "Weiter",
     restart: "Neu starten",
     demo: "Explosion ansehen",
+    skin: "Aussehen",
     language: "Sprache / Language",
+
+    skins: ["Klassisch", "Planeten", "Früchte", "Gesichter"],
 
     automatic: "Automatisch",
     back: "Zurück",

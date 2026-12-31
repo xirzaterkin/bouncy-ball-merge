@@ -24,7 +24,10 @@ pub const TEXTS: Texts = Texts {
     resume: "继续",
     restart: "重新开始",
     demo: "看爆炸效果",
+    skin: "皮肤",
     language: "语言 / Language",
+
+    skins: ["经典", "星球", "水果", "小表情"],
 
     automatic: "跟随系统",
     back: "返回",

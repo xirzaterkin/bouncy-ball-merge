@@ -36,6 +36,7 @@ ANDROID_HOME=/安卓SDK的路径 KEYSTORE=/签名密钥的路径 KEYSTORE_PASS=�
 | 球和界面的颜色 | `src/draw/style.rs` |
 | 按钮的位置和样子 | `src/ui.rs` |
 | 界面上的字、翻译 | `src/text/` 里对应语言的文件；用到新的字要更新字体，见下文 |
+| 某个皮肤的图案 | 替换 `assets/skins/` 里的图片，或者改 `tools/make_skins.py` 重新生成 |
 | 合成时的画面 | `src/draw/burst.rs` |
 | 大爆炸的画面 | `src/draw/finale.rs` |
 | 声音的大小和音高、震动的轻重 | `src/config.rs` 里“Sound and vibration”一段 |
@@ -68,6 +69,15 @@ ANDROID_HOME=/安卓SDK的路径 KEYSTORE=/签名密钥的路径 KEYSTORE_PASS=�
 2. `src/text/mod.rs`：在开头加一行 `mod it;`，再加进 `LANGUAGES`。漏翻了哪一句，编译就通不过。
 3. 按下一节的说明更新字体。现有的三个字体都没有的文字，例如泰文，还要在 `Typeface`、`src/draw/fonts.rs` 和 `tools/make_font.py` 里加一个新字体。
 4. 语言菜单正好排满 10 格，再加就要在 `src/ui.rs` 里调整 `language_rect`。
+
+### 例五：加一种皮肤
+
+1. 在 `assets/skins/` 建一个文件夹，放 12 张正方形图片，从 `1.png`、`2.png` 到 `2048.png`。球要占满整张图，不要画数字。大球的图用 640 像素左右就够。
+2. `src/draw/skins.rs`：在 `Skin` 和 `SKINS` 里加上它，照着别的皮肤补齐 `code` 和 `pictures`。
+3. `src/text/`：在每种语言的 `skins` 里加上名字，再更新字体。漏了哪一种语言，编译就通不过。
+4. 皮肤菜单正好排满 4 格，再加就要在 `src/ui.rs` 里调整 `skin_rect` 和下面预览的位置。
+
+只能用自己画的，或者许可允许放进开源项目的图片。
 
 ## 容易踩的坑
 

@@ -24,7 +24,10 @@ pub const TEXTS: Texts = Texts {
     resume: "계속하기",
     restart: "다시 시작",
     demo: "대폭발 미리 보기",
+    skin: "스킨",
     language: "언어 / Language",
+
+    skins: ["기본", "행성", "과일", "표정"],
 
     automatic: "자동",
     back: "뒤로",

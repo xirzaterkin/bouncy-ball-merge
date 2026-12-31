@@ -2,6 +2,11 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.3.0
+
+- Three skins for the balls: planets, fruit and faces. The look from before is called "Classic" and is still the default. Switch at any time with "Skins" in the pause menu.
+- Skins only change the look, not the game or the best scores.
+
 ## 1.2.0
 
 - The text in the game comes in nine languages: Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian.

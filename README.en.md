@@ -21,6 +21,16 @@ Waiting in line, riding the train, waiting for food: there is always a spare min
 - A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
 - The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen. There are no levels and no energy bars: your only rival is your own best score.
 
+## Skins
+
+Tired of plain colors? Merge planets from Ceres up to the sun, fruit from a blueberry up to a watermelon, or little faces that get squashed along with the ball. Switch in the pause menu whenever you like.
+
+<p>
+  <img src="docs/images/skin-planets.png" width="24%" alt="Planets">
+  <img src="docs/images/skin-fruit.png" width="24%" alt="Fruit">
+  <img src="docs/images/skin-faces.png" width="24%" alt="Faces">
+</p>
+
 ## Features
 
 - Nine languages: Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian. The game follows your phone, or you can choose one in the pause menu.
@@ -62,4 +72,4 @@ The most important idea: **the rules know nothing about pictures or sound**. The
 
 ## License
 
-Code, music and sound effects are under the [MIT license](LICENSE). The fonts are ZCOOL KuaiLe, M PLUS Rounded 1c and Jua, all under the [SIL Open Font License](assets/font-OFL.txt). For the libraries used, see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+Code, music, sound effects and the pictures on the balls are under the [MIT license](LICENSE). The fonts are ZCOOL KuaiLe, M PLUS Rounded 1c and Jua, all under the [SIL Open Font License](assets/font-OFL.txt). For the libraries used, see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

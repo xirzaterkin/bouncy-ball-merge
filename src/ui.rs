@@ -5,8 +5,8 @@
 
 use crate::config::*;
 use crate::draw::style::{GREEN, GREY, MUTED, ORANGE, PANEL, PAUSE_BUTTON};
-use crate::draw::{Fonts, View};
-use crate::game::{Button, Game};
+use crate::draw::{draw_sample, Fonts, LoadedSkin, View, SKINS};
+use crate::game::{Button, Game, Page};
 use crate::text::{Texts, LANGUAGES};
 use crate::world::{number, Loss};
 use macroquad::prelude::*;
@@ -23,7 +23,6 @@ const PAUSE: Rect = Rect::new(440.0, -62.0, 70.0, 70.0);
 const RESUME: Rect = Rect::new(110.0, 535.0, 320.0, 70.0);
 const RESTART: Rect = Rect::new(110.0, 620.0, 320.0, 70.0);
 const DEMO: Rect = Rect::new(110.0, 705.0, 320.0, 54.0);
-const LANGUAGE: Rect = Rect::new(110.0, 773.0, 320.0, 54.0);
 const BACK: Rect = Rect::new(110.0, 740.0, 320.0, 70.0);
 
 /// Button `i` of `count` in a row across the panel.
@@ -48,6 +47,16 @@ fn blast_rect(i: usize) -> Rect {
     in_row(i, BLAST_LEVELS.len(), 465.0, 50.0)
 }
 
+/// The buttons that open the pages for skins and languages.
+fn page_rect(i: usize) -> Rect {
+    in_row(i, 2, 773.0, 54.0)
+}
+
+/// `i` is the index in SKINS.
+fn skin_rect(i: usize) -> Rect {
+    in_row(i % 2, 2, 300.0 + 76.0 * (i / 2) as f32, 66.0)
+}
+
 /// The language menu has two columns: first "automatic", then LANGUAGES.
 fn language_rect(i: usize) -> Rect {
     in_row(i % 2, 2, 340.0 + 76.0 * (i / 2) as f32, 66.0)
@@ -64,11 +73,16 @@ fn buttons(game: &Game) -> Vec<(Button, Rect)> {
         vec![]
     } else if game.is_over() {
         vec![(Button::Restart, RESTART)]
-    } else if game.paused && game.choosing_language {
+    } else if game.paused && game.page == Page::Skins {
+        let mut buttons: Vec<_> =
+            SKINS.into_iter().enumerate().map(|(i, skin)| (Button::Skin(skin), skin_rect(i))).collect();
+        buttons.push((Button::Open(Page::Main), BACK));
+        buttons
+    } else if game.paused && game.page == Page::Languages {
         let choices = language_choices().enumerate();
         let mut buttons: Vec<_> =
             choices.map(|(i, code)| (Button::Language(code), language_rect(i))).collect();
-        buttons.push((Button::LanguageMenu(false), BACK));
+        buttons.push((Button::Open(Page::Main), BACK));
         buttons
     } else if game.paused {
         let mut buttons = vec![
@@ -78,7 +92,8 @@ fn buttons(game: &Game) -> Vec<(Button, Rect)> {
             (Button::Resume, RESUME),
             (Button::Restart, RESTART),
             (Button::Demo, DEMO),
-            (Button::LanguageMenu(true), LANGUAGE),
+            (Button::Open(Page::Skins), page_rect(0)),
+            (Button::Open(Page::Languages), page_rect(1)),
         ];
         for i in 0..DIFFICULTIES.len() {
             buttons.push((Button::Difficulty(i), difficulty_rect(i)));
@@ -96,7 +111,7 @@ pub fn button_at(game: &Game, p: Vec2) -> Option<Button> {
     buttons(game).into_iter().find(|(_, rect)| rect.contains(p)).map(|(button, _)| button)
 }
 
-pub fn draw(view: &View, fonts: &Fonts, game: &Game) {
+pub fn draw(view: &View, fonts: &Fonts, skin: &LoadedSkin, game: &Game) {
     let texts = game.texts();
     let ui = Ui { view, fonts, font: fonts.of(texts), texts };
     if game.is_demo() {
@@ -107,12 +122,13 @@ pub fn draw(view: &View, fonts: &Fonts, game: &Game) {
     if game.is_over() {
         ui.draw_panel(270.0, 450.0);
         ui.draw_game_over(game);
-    } else if game.paused && game.choosing_language {
-        ui.draw_panel(185.0, 660.0);
-        ui.draw_language_menu(game);
     } else if game.paused {
         ui.draw_panel(185.0, 660.0);
-        ui.draw_pause_menu(game);
+        match game.page {
+            Page::Main => ui.draw_pause_menu(game),
+            Page::Skins => ui.draw_skin_menu(skin),
+            Page::Languages => ui.draw_language_menu(game),
+        }
     } else {
         ui.draw_pause_button();
     }
@@ -204,7 +220,23 @@ impl Ui<'_> {
         self.button(RESUME, texts.resume, GREEN);
         self.button(RESTART, texts.restart, ORANGE);
         self.button(DEMO, texts.demo, GREY);
-        self.box_with_text(LANGUAGE, texts.language, 26.0, GREY, WHITE);
+        self.box_with_text(page_rect(0), texts.skin, 26.0, GREY, WHITE);
+        self.box_with_text(page_rect(1), texts.language, 26.0, GREY, WHITE);
+    }
+
+    /// The choices, and below them all balls from 1 to 2048 in the chosen skin.
+    fn draw_skin_menu(&self, skin: &LoadedSkin) {
+        self.line(self.texts.skin, 245.0, 42.0, WHITE);
+        for (i, name) in self.texts.skins.iter().enumerate() {
+            self.choice(skin_rect(i), name, SKINS[i] == skin.skin);
+        }
+        const COLUMNS: u32 = 4;
+        for level in 0..=TOP_LEVEL {
+            let cell = in_row((level % COLUMNS) as usize, COLUMNS as usize, 0.0, 0.0);
+            let center = vec2(cell.center().x, 503.0 + 88.0 * (level / COLUMNS) as f32);
+            draw_sample(self.view, self.fonts, skin, level, center, 40.0);
+        }
+        self.button(BACK, self.texts.back, GREY);
     }
 
     fn draw_language_menu(&self, game: &Game) {

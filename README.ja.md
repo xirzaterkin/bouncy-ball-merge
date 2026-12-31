@@ -21,6 +21,16 @@
 - 2048になったボールはぷるぷると大きく揺れ、最後にはじけて一気に20480点が入ります。待ちきれないときは、一時停止メニューで128からはじけるように変えられます。
 - 積み重なったボールが点線を越えるか、上のボールが画面の外に押し出されると、ゲームオーバーです。ステージもスタミナもありません。ライバルは自分のハイスコアだけです。
 
+## スキン
+
+単色のボールに飽きたら、スキンを変えてみましょう。惑星は準惑星ケレスから太陽まで、フルーツはブルーベリーからスイカまで。表情のスキンは、ボールがつぶれると顔も一緒につぶれます。一時停止メニューでいつでも変えられます。
+
+<p>
+  <img src="docs/images/skin-planets.png" width="24%" alt="惑星のスキン">
+  <img src="docs/images/skin-fruit.png" width="24%" alt="フルーツのスキン">
+  <img src="docs/images/skin-faces.png" width="24%" alt="表情のスキン">
+</p>
+
 ## 特徴
 
 - ゲーム内の文字は9言語（中国語、英語、日本語、韓国語、スペイン語、フランス語、ドイツ語、ポルトガル語、ロシア語）に対応。スマートフォンの言語に合わせて表示され、一時停止メニューで変えることもできます。
@@ -64,4 +74,4 @@
 
 ## ライセンス
 
-コード、音楽、効果音は[MITライセンス](LICENSE)です。フォントは「站酷快乐体（ZCOOL KuaiLe）」「M PLUS Rounded 1c」「Jua」で、いずれも[SIL Open Font License](assets/font-OFL.txt)に従います。使用しているライブラリは[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)をご覧ください。
+コード、音楽、効果音、スキンの画像は[MITライセンス](LICENSE)です。フォントは「站酷快乐体（ZCOOL KuaiLe）」「M PLUS Rounded 1c」「Jua」で、いずれも[SIL Open Font License](assets/font-OFL.txt)に従います。使用しているライブラリは[THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)をご覧ください。

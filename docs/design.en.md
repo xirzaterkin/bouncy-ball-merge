@@ -57,6 +57,13 @@ When a ball reaches the chosen number, it charges up, blows up and disappears. T
 - The blast hides the balls, so meanwhile no new balls come and nobody can lose.
 - In every difficulty, each choice has its own best score, because smaller numbers make it easier to keep playing. If the setting is changed during a game, the score counts for the smallest number used. "Off" is the hardest choice; after switching to any number, the score counts for that number.
 
+## Skins
+
+- There are four: classic (plain colors), planets, fruit and faces. They are chosen in the pause menu and change at once. A skin only changes the look, not the game or the best scores.
+- The picture is squashed together with the ball, but stays upright when the ball rolls, so that numbers and faces are never upside down.
+- Numbers on pictures are white with a dark outline, so that they can be read on anything. On the faces, the number is on the forehead.
+- Balls above 2048, which only exist when the big blast is off, all use the picture of 2048. The number tells them apart.
+
 ## Languages
 
 - The text comes in nine languages, one file for each in `src/text/`.

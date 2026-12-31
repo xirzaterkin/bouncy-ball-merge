@@ -2,6 +2,7 @@
 //! and trying out the blast. What happens to the balls is in `world`.
 
 use crate::config::*;
+use crate::draw::Skin;
 use crate::feedback::Feedback;
 use crate::input::Pointer;
 use crate::save::{self, Bests, Settings};
@@ -22,12 +23,21 @@ pub enum Button {
     Difficulty(usize),
     /// Choose the level that sets off the big blast.
     Blast(u32),
-    /// Open or close the language menu.
-    LanguageMenu(bool),
+    /// Go to another page of the pause menu.
+    Open(Page),
+    Skin(Skin),
     /// Choose a language. None means the language of the phone.
     Language(Option<&'static str>),
     /// Watch the blast without touching the real game.
     Demo,
+}
+
+/// Pages of the pause menu.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Page {
+    Main,
+    Skins,
+    Languages,
 }
 
 pub struct Game {
@@ -36,8 +46,7 @@ pub struct Game {
     pub paused: bool,
     /// This game has beaten the best score.
     pub new_best: bool,
-    /// The language menu is open, on top of the pause menu.
-    pub choosing_language: bool,
+    pub page: Page,
     system_texts: &'static Texts,
     bests: Bests,
     /// A separate world that shows the blast. The real game waits meanwhile.
@@ -58,7 +67,7 @@ impl Game {
             settings,
             paused,
             new_best: false,
-            choosing_language: false,
+            page: Page::Main,
             system_texts: text::of_system(),
             bests,
             demo: None,
@@ -125,10 +134,15 @@ impl Game {
                 self.world.set_blast_level(level);
                 self.store();
             }
-            Button::LanguageMenu(open) => self.choosing_language = open,
+            Button::Open(page) => self.page = page,
+            // The page stays open and shows the new skin.
+            Button::Skin(skin) => {
+                self.settings.skin = skin;
+                self.store();
+            }
             Button::Language(code) => {
                 self.settings.language = code;
-                self.choosing_language = false;
+                self.page = Page::Main;
                 self.store();
             }
             // With the blast set to "off", the demo shows the one for 2048.
