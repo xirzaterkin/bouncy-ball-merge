@@ -2,7 +2,9 @@
 
 [中文](README.md) | English | [日本語](README.ja.md)
 
-A small offline game for the train, the queue, or any dull moment. There is no pressure: stop whenever you like and carry on where you left off.
+**Pull. Flick. Pop!** Squishy number balls bump, squish and merge all the way from 1 to 2048, then burst into a screen full of jelly and confetti.
+
+Waiting in line, riding the train, waiting for food: there is always a spare minute, so flick a few balls. No internet, no ads. Stop whenever you like and carry on where you left off.
 
 <p>
   <img src="docs/images/aim.png" width="24%" alt="Holding a ball and pulling back; the dots show where it will fly">
@@ -13,16 +15,17 @@ A small offline game for the train, the queue, or any dull moment. There is no p
 
 ## How to play
 
-- Soft numbered balls keep appearing at the top. Hold one, pull back and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
+- Soft numbered balls keep appearing at the top. Hold one, pull back like a slingshot and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
 - When two balls with the same number touch, they merge into a bigger one with twice the number.
-- Merge again quickly to build a combo. Longer combos score more.
-- A ball that reaches 2048 wobbles more and more, then bursts into jelly and confetti all over the screen. Can't wait? The pause menu lets you set it off as early as 128.
-- The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen.
+- Merge again quickly to build a combo. The longer the chain, the more points you get, the bigger the smoke, the higher the notes and the stronger the buzz.
+- A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
+- The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen. There are no levels and no energy bars: your only rival is your own best score.
 
 ## Features
 
 - No internet, no ads and no data collection. The Android version asks for one permission only: vibration.
-- Every number has its own merge sound, and combos climb up the scale. Sound, music and vibration can each be turned off.
+- Your game is saved automatically whenever you leave.
+- Every number has its own merge sound. Sound, music and vibration can each be turned off.
 - Written in Rust. The soft, bouncy balls use the game's own physics, without a physics engine.
 
 The text in the game is currently in Chinese only.
