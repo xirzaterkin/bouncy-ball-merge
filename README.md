@@ -28,7 +28,10 @@
 ## 下载和运行
 
 - **安卓**：到[下载页](../../releases/latest)下载 APK 文件，在手机上打开安装。支持安卓 8.0 及以上。
-- **电脑**：装好 [Rust](https://www.rust-lang.org/tools/install)，下载源代码，在本文件夹运行 `cargo run --release`。电脑版没有声音和震动。
+- **电脑**（没有声音和震动）：
+  1. 装好 [Rust](https://www.rust-lang.org/tools/install)。
+  2. [点这里下载源代码 ZIP](../../archive/refs/heads/main.zip)，或者点本页上方绿色的 **Code** 按钮，再点 **Download ZIP**。
+  3. 解压，在有 `Cargo.toml` 的那个文件夹里打开终端，运行 `cargo run --release`。
 
 ## 程序是怎么运转的
 

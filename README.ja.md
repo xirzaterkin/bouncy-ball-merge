@@ -30,7 +30,10 @@
 ## ダウンロードと実行
 
 - **Android**：[ダウンロードページ](../../releases/latest)からAPKファイルを入手し、スマートフォンで開いてインストールしてください。Android 8.0以降に対応しています。
-- **パソコン**：[Rust](https://www.rust-lang.org/tools/install)をインストールし、ソースコードをダウンロードして、このフォルダーで`cargo run --release`を実行してください。パソコン版には音と振動がありません。
+- **パソコン**（音と振動はありません）：
+  1. [Rust](https://www.rust-lang.org/tools/install)をインストールします。
+  2. [ソースコードのZIPをダウンロード](../../archive/refs/heads/main.zip)します。このページ上部の緑色の**Code**ボタンから**Download ZIP**を選んでも同じです。
+  3. 解凍し、`Cargo.toml`があるフォルダーでターミナルを開いて、`cargo run --release`を実行します。
 
 ## プログラムのしくみ
 

@@ -30,7 +30,10 @@ The text in the game is currently in Chinese only.
 ## Download and run
 
 - **Android**: get the APK file from the [download page](../../releases/latest) and open it on your phone. Needs Android 8.0 or newer.
-- **Computer**: install [Rust](https://www.rust-lang.org/tools/install), download the source code and run `cargo run --release` in this folder. The desktop version has no sound or vibration.
+- **Computer** (no sound or vibration):
+  1. Install [Rust](https://www.rust-lang.org/tools/install).
+  2. [Download the source code as a ZIP file](../../archive/refs/heads/main.zip), or click the green **Code** button at the top of this page and then **Download ZIP**.
+  3. Unpack it, open a terminal in the folder that contains `Cargo.toml` and run `cargo run --release`.
 
 ## How the program works
 
