@@ -161,9 +161,8 @@ impl World {
     /// One step of the game.
     fn tick(&mut self) {
         self.combo_age += STEP;
-        for _ in 0..DIFFICULTIES[self.difficulty].speed {
-            self.physics_step();
-        }
+        self.launched_step();
+        self.waiting_step();
         self.update_finale();
         // The blast hides the balls, so meanwhile nothing new appears and nobody loses.
         if self.finale.is_none() {

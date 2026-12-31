@@ -30,7 +30,7 @@ One tap in the pause menu changes the look at once, even in the middle of a game
 
 ## Three difficulties, each more frantic
 
-In harder games, balls fall faster and come sooner, and the dashed line is higher up, so fewer balls can wait at the top. In Normal and Hard, the line keeps creeping up as you play.
+In harder games, new balls drop in faster and come sooner, and the dashed line is higher up, so fewer balls can wait at the top. In Normal and Hard, the line keeps creeping up as you play.
 
 | Difficulty | New balls | Room at the top | Good for |
 | --- | --- | --- | --- |
@@ -45,11 +45,12 @@ In harder games, balls fall faster and come sooner, and the dashed line is highe
 
 Each difficulty keeps its own best scores. Switch in the pause menu whenever you like.
 
-## New in 1.5.0
+## New in 1.5
 
 - New balls are never bigger than 4.
 - The game ends as soon as any part of a waiting ball sticks out of the top.
-- Balls fall faster: Easy is now as fast as Hard used to be, Normal is twice as fast as that, and Hard 4 times.
+- New balls drop in faster at the top: Easy is now as fast as Hard used to be, Normal is twice as fast as that, and Hard 4 times.
+- Fixed in 1.5.1: in 1.5.0, launched balls sped up as well. They now fly at their original speed in every difficulty.
 
 <p>
   <img src="docs/images/sticking-out.png" width="24%" alt="A waiting ball sticks out of the top and the game is over">

@@ -48,28 +48,40 @@ pub struct Bump {
 }
 
 impl World {
-    /// Moves the balls, corrects their positions a few times (shape, other balls, walls),
-    /// works out the new speeds, then merges equal balls that touched.
-    pub(super) fn physics_step(&mut self) {
-        let (container, waiting_area) = (container_walls(), waiting_walls(self.line));
-        // Timers run by the clock, however fast the balls move.
-        let time = STEP / DIFFICULTIES[self.difficulty].speed as f32;
+    /// Moves the launched balls, then merges equal ones that touched.
+    pub(super) fn launched_step(&mut self) {
+        let touching = self.move_balls(false, GRAVITY, STEP, &container_walls());
+        self.merge(&touching);
+    }
+
+    /// Moves the waiting balls: the harder the game, the faster.
+    pub(super) fn waiting_step(&mut self) {
+        let steps = DIFFICULTIES[self.difficulty].waiting_speed;
+        for _ in 0..steps {
+            self.move_balls(true, WAITING_GRAVITY, STEP / steps as f32, &waiting_walls(self.line));
+        }
+    }
+
+    /// One physics step for either the waiting or the launched balls. The two never touch each other.
+    /// Moves them, corrects their positions a few times (shape, other balls, walls) and works out
+    /// the new speeds. `time` is how much their timers advance. Returns the pairs that can merge.
+    fn move_balls(&mut self, waiting: bool, gravity: f32, time: f32, walls: &[Wall]) -> Vec<(usize, usize)> {
         let mut pairs = Vec::new();
-        for ball in &mut self.balls {
+        for ball in self.balls.iter_mut().filter(|b| b.waiting == waiting) {
             ball.cooldown = (ball.cooldown - time).max(0.0);
             ball.quiet = (ball.quiet - time).max(0.0);
-            ball.predict(GRAVITY);
+            ball.predict(gravity);
         }
         // Speeds before anything is corrected tell how hard the balls hit.
         let speeds: Vec<Vec2> = self.balls.iter().map(Body::velocity).collect();
         for round in 0..ITERATIONS {
             let first_round = round == 0;
-            for ball in &mut self.balls {
+            for ball in self.balls.iter_mut().filter(|b| b.waiting == waiting) {
                 ball.solve_shape();
             }
-            self.solve_ball_contacts(first_round, &speeds, &mut pairs);
-            for (ball, &velocity) in self.balls.iter_mut().zip(&speeds) {
-                let walls: &[Wall] = if ball.waiting { &waiting_area } else { &container };
+            self.solve_ball_contacts(waiting, first_round, &speeds, &mut pairs);
+            for (ball, &velocity) in self.balls.iter_mut().zip(&speeds).filter(|(b, _)| b.waiting == waiting)
+            {
                 if first_round && ball.quiet == 0.0 && velocity.length() > BUMP_MIN {
                     if let Some(strength) = bump_strength(ball.wall_speed(velocity, walls)) {
                         self.events.push(Event::Bump(Bump { strength, level: ball.level, wall: true }));
@@ -79,15 +91,21 @@ impl World {
                 ball.solve_walls(walls);
             }
         }
-        for ball in &mut self.balls {
+        for ball in self.balls.iter_mut().filter(|b| b.waiting == waiting) {
             ball.finish();
         }
-        self.merge(&pairs);
+        pairs
     }
 
-    /// Checks every pair of balls: pushes overlapping ones apart, adds equal ones to
+    /// Checks every pair of waiting or launched balls: pushes overlapping ones apart, adds equal ones to
     /// `pairs` for merging, and reports hits.
-    fn solve_ball_contacts(&mut self, first_round: bool, speeds: &[Vec2], pairs: &mut Vec<(usize, usize)>) {
+    fn solve_ball_contacts(
+        &mut self,
+        waiting: bool,
+        first_round: bool,
+        speeds: &[Vec2],
+        pairs: &mut Vec<(usize, usize)>,
+    ) {
         // Comparing the boxes around the balls is quick and rules out most pairs.
         // Balls move a little during the corrections, so leave some room.
         const ROOM: f32 = 3.0;
@@ -95,6 +113,9 @@ impl World {
         for i in 1..self.balls.len() {
             let (before, rest) = self.balls.split_at_mut(i);
             let b = &mut rest[0];
+            if b.waiting != waiting {
+                continue;
+            }
             for (j, a) in before.iter_mut().enumerate() {
                 let ((a_min, a_max), (b_min, b_max)) = (boxes[j], boxes[i]);
                 if a_min.cmpgt(b_max + ROOM).any() || b_min.cmpgt(a_max + ROOM).any() {

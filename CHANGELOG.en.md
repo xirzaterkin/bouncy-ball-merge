@@ -2,6 +2,10 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.5.1
+
+- Fixed: in 1.5.0, launched balls also became faster with the difficulty. Now only the new balls that drop in at the top speed up. Launching, flying and falling are back to the speed of 1.0.0 in every difficulty.
+
 ## 1.5.0
 
 - New balls are never bigger than 4; there are no new 8s any more.

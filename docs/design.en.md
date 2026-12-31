@@ -27,14 +27,14 @@ Lengths are in "world units". The whole picture is always 540 x 1040 units and i
 
 It is chosen in the pause menu and starts at the easiest. The numbers are in `DIFFICULTIES`:
 
-| Difficulty | Speed of the balls | Time between new balls | Height above the line |
+| Difficulty | Falling speed of new balls | Time between new balls | Height above the line |
 | --- | --- | --- | --- |
 | Easy | 1x | 1.35 seconds, at least 0.54 | 105 |
 | Normal | 2x | 1.08 seconds, at least 0.43 | shrinks from 90 to 78 |
 | Hard | 4x | 0.84 seconds, at least 0.34 | shrinks from 75 to 65 |
 
 - The dashed line rises as new balls come faster, and stops when they come at full speed. It moves slowly (`LINE_SPEED`), so that it does not throw waiting balls around.
-- Balls are made faster by running more physics steps (`speed`): launching, falling and rolling all speed up equally and the paths stay the same, so aiming feels the same. Timers such as the time between new balls and for combos are not affected.
+- Only the balls above the dashed line get faster, by running more physics steps for them (`waiting_speed`). Launched balls move at the same speed in every difficulty, so aiming always feels the same.
 - A height of 65 is just enough for a 4. With less, new balls would stick out of the top as soon as they come in.
 - A change works at once, without a restart.
 - Each difficulty has its own best scores. If it is changed during a game, the score counts for the easiest one used. As long as there are no points yet, it is as if the game had started with the new choice.

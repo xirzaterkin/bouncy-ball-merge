@@ -40,7 +40,10 @@ pub fn radius(level: u32) -> f32 {
 pub const STEP: f32 = 1.0 / 240.0;
 /// Correction rounds in each step. More is more exact, but slower.
 pub const ITERATIONS: usize = 3;
-pub const GRAVITY: f32 = 3360.0;
+/// For launched balls, in every difficulty.
+pub const GRAVITY: f32 = 1400.0;
+/// For new balls falling in above the dashed line. DIFFICULTIES can make them faster still.
+pub const WAITING_GRAVITY: f32 = 3360.0;
 /// Part of the speed lost in each step, so that rolling balls slow down.
 pub const AIR_DRAG: f32 = 0.0005;
 /// Part of the sliding between touching surfaces removed in each correction.
@@ -84,9 +87,9 @@ pub const SPAWN_PLACES: usize = 8;
 
 /// What changes with the difficulty. Everything else is the same for all.
 pub struct Difficulty {
-    /// Physics steps in each step of the game: 4 makes balls move and fall 4 times as fast, along
-    /// the same paths. Timers, such as the time between new balls, are not affected.
-    pub speed: u32,
+    /// How fast new balls fall in above the dashed line: their physics steps in each step of the
+    /// game. Launched balls always move at the same speed.
+    pub waiting_speed: u32,
     /// The time between new balls is multiplied by this. Smaller means that they come sooner.
     pub spawn_time: f32,
     /// Height of the dashed line at the start, and when new balls come at full speed.
@@ -98,9 +101,9 @@ pub struct Difficulty {
 /// The save file stores best scores for each one, so changing the length of this list
 /// also means changing `save.rs`.
 pub const DIFFICULTIES: [Difficulty; 3] = [
-    Difficulty { speed: 1, spawn_time: 0.45, line: [LINE, LINE] },
-    Difficulty { speed: 2, spawn_time: 0.36, line: [130.0, 118.0] },
-    Difficulty { speed: 4, spawn_time: 0.28, line: [115.0, 105.0] },
+    Difficulty { waiting_speed: 1, spawn_time: 0.45, line: [LINE, LINE] },
+    Difficulty { waiting_speed: 2, spawn_time: 0.36, line: [130.0, 118.0] },
+    Difficulty { waiting_speed: 4, spawn_time: 0.28, line: [115.0, 105.0] },
 ];
 
 // ---- Launching ----

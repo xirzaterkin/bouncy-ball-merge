@@ -61,8 +61,7 @@ impl World {
             .map(|(i, _)| i)
     }
 
-    /// Points along the path the held ball would take in the next 0.6 seconds,
-    /// or sooner in faster difficulties.
+    /// Points along the path the held ball would take in the next 0.6 seconds.
     /// Uses the real physics in an empty world: walls count, other balls do not.
     pub fn preview(&self) -> Vec<Vec2> {
         const DOTS: usize = 12;
@@ -72,13 +71,12 @@ impl World {
         };
         let held = &self.balls[aim.ball];
         let mut ghost = World::new(0);
-        ghost.difficulty = self.difficulty;
         ghost.balls.push(Body::waiting(held.center(), held.level));
         ghost.balls[0].launch(velocity);
         (0..DOTS)
             .map(|_| {
                 for _ in 0..STEPS_PER_DOT {
-                    ghost.physics_step();
+                    ghost.launched_step();
                 }
                 ghost.balls[0].center()
             })

@@ -38,7 +38,7 @@ fn play(w: &mut World, seconds: f32) {
 /// Runs only the physics and checks at every step that no ball leaves the container.
 fn run(w: &mut World, seconds: f32) {
     for _ in 0..(seconds / STEP) as usize {
-        w.physics_step();
+        w.launched_step();
         for ball in &w.balls {
             for Wall { normal, offset } in container_walls() {
                 // Right after a merge, a squashed ball may stick out a little for one step.
@@ -121,19 +121,26 @@ fn spawns_speed_up_to_a_limit() {
     assert_eq!(w.spawn_gap, SPAWN_MIN);
 }
 
-/// Harder means that balls fall faster and come sooner.
+/// Harder means that new balls fall in faster and come sooner. Launched balls fly the same in all.
 #[test]
 fn harder_games_are_faster() {
     let mut last = (f32::MAX, 0);
+    let mut flights = Vec::new();
     for difficulty in 0..DIFFICULTIES.len() {
         let mut w = quiet();
         w.set_difficulty(difficulty);
-        put(&mut w, vec2(270.0, 200.0), Vec2::ZERO, 2);
+        // Same way for all, so that only the speed differs.
+        w.balls.push(Body::waiting(vec2(270.0, -400.0), 2));
         let mut fall = 0.0;
-        while w.balls[0].bounds().1.y < BOTTOM {
-            w.tick();
+        while w.balls[0].bounds().1.y < 60.0 {
+            w.waiting_step();
             fall += STEP;
         }
+        let mut w = quiet();
+        w.set_difficulty(difficulty);
+        put(&mut w, vec2(270.0, 200.0), vec2(700.0, -300.0), 2);
+        play(&mut w, 1.0);
+        flights.push(w.balls[0].center());
         let mut w = World::new(3);
         w.set_difficulty(difficulty);
         let mut spawned = 0;
@@ -143,9 +150,10 @@ fn harder_games_are_faster() {
             w.balls.clear();
         }
         println!("difficulty {difficulty}: falls in {fall:.2} s, {spawned} balls in 20 s");
-        assert!(fall < last.0 && spawned > last.1);
+        assert!(fall < last.0 * 0.6 && spawned > last.1);
         last = (fall, spawned);
     }
+    assert!(flights.iter().all(|&end| end == flights[0]), "{flights:?}");
 }
 
 /// The score counts for the easiest difficulty used, but only once there are points.
@@ -383,7 +391,7 @@ fn floor_hit_squashes_then_bounces() {
     put(&mut w, vec2(270.0, 500.0), vec2(0.0, 600.0), 3);
     let (mut squash, mut up) = (1.0f32, 0.0f32);
     for _ in 0..(1.0 / STEP) as usize {
-        w.physics_step();
+        w.launched_step();
         let size = w.balls[0].size();
         squash = squash.min(size.y / size.x);
         up = up.max(-w.balls[0].velocity().y);
@@ -526,7 +534,7 @@ fn hard_launch_shoves_more_than_soft_one() {
         put(&mut w, vec2(120.0, BOTTOM - radius(3)), vec2(SPEED_MAX * power, 0.0), 3);
         let mut fastest = 0.0f32;
         for _ in 0..240 {
-            w.physics_step();
+            w.launched_step();
             fastest = fastest.max(w.balls[0].velocity().x);
         }
         fastest
@@ -549,7 +557,7 @@ fn old_waiting_balls_settle_in_new_zone() {
     w.balls.iter_mut().for_each(Body::fit_old_waiting_area);
     let mut fastest = 0.0f32;
     for _ in 0..480 {
-        w.physics_step();
+        w.waiting_step();
         fastest = w.balls.iter().map(|b| b.velocity().length()).fold(fastest, f32::max);
     }
     assert!(fastest < 900.0, "shot off: {fastest}");
