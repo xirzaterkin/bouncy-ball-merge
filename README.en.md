@@ -1,0 +1,58 @@
+# Bouncy Ball Merge (弹球游戏)
+
+[中文](README.md) | English | [日本語](README.ja.md)
+
+A small offline game for the train, the queue, or any dull moment. There is no pressure: stop whenever you like and carry on where you left off.
+
+<p>
+  <img src="docs/images/aim.png" width="24%" alt="Holding a ball and pulling back; the dots show where it will fly">
+  <img src="docs/images/combo.png" width="24%" alt="Merging again quickly: combo x2">
+  <img src="docs/images/charge.png" width="24%" alt="A 2048 ball charging up">
+  <img src="docs/images/blast.png" width="24%" alt="2048 bursts and scores 20480">
+</p>
+
+## How to play
+
+- Soft numbered balls keep appearing at the top. Hold one, pull back and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
+- When two balls with the same number touch, they merge into a bigger one with twice the number.
+- Merge again quickly to build a combo. Longer combos score more.
+- A ball that reaches 2048 wobbles more and more, then bursts into jelly and confetti all over the screen. Can't wait? The pause menu lets you set it off as early as 128.
+- The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen.
+
+## Features
+
+- No internet, no ads and no data collection. The Android version asks for one permission only: vibration.
+- Every number has its own merge sound, and combos climb up the scale. Sound, music and vibration can each be turned off.
+- Written in Rust. The soft, bouncy balls use the game's own physics, without a physics engine.
+
+The text in the game is currently in Chinese only.
+
+## Download and run
+
+- **Android**: get the APK file from the [download page](../../releases/latest) and open it on your phone. Needs Android 8.0 or newer.
+- **Computer**: install [Rust](https://www.rust-lang.org/tools/install), download the source code and run `cargo run --release` in this folder. The desktop version has no sound or vibration.
+
+## How the program works
+
+The screen is redrawn about 60 times a second. Each time, the program goes once through this picture:
+
+<img src="docs/images/structure.en.svg" width="420" alt="Diagram: touches go through input and buttons to the game, then to the rules and physics; what happened goes to the sound, ball positions go to the picture">
+
+Say you shoot a 32 at another 32:
+
+1. **Input**: the program sees that you let go, and where.
+2. **Rules**: the ball flies off, the two 32s touch and become a 64, the score goes up, and a note is made: "a 64 was merged".
+3. **Sound and vibration**: this part reads the note, plays the trumpet that belongs to 64 and makes the phone vibrate.
+4. **Picture**: everything is drawn again at its new place, with smoke and rays where the balls merged.
+
+The most important idea: **the rules know nothing about pictures or sound**. They only note what happened. So a new explosion effect cannot break the score, and a new merging rule does not touch the drawing.
+
+## Read more
+
+- [Architecture](docs/architecture.en.md): what each file does, and why the balls are soft
+- [Game design](docs/design.en.md): rules and numbers
+- [Development guide](docs/development.en.md): building, testing, making the Android app, and where to change what
+
+## License
+
+Code, music and sound effects are under the [MIT license](LICENSE). The font is ZCOOL KuaiLe, under the [SIL Open Font License](assets/font-OFL.txt). For the libraries used, see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

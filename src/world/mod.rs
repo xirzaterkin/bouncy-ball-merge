@@ -1,0 +1,202 @@
+//! The rules of the game: new balls, launching, merging, scoring and losing.
+//!
+//! This part knows nothing about drawing, sound or the phone. Whatever happens is
+//! reported as a list of `Event`s, and the other parts decide what to show or play.
+//!
+//! - `body`: one soft ball
+//! - `physics`: one step of movement for all balls, walls and collisions
+//! - `aim`: picking up, aiming and launching a ball
+//! - `merge`: merging, combos and points
+//! - `finale`: the big blast
+//! - `save_text`: turning a world into text and back
+
+mod aim;
+mod body;
+mod finale;
+mod merge;
+mod physics;
+mod save_text;
+#[cfg(test)]
+mod tests;
+
+pub use aim::Aim;
+pub use body::Body;
+pub use finale::{charge_time, grade, show_time, Finale};
+pub use merge::{Burst, BurstKind};
+pub use physics::Bump;
+
+use crate::config::*;
+use macroquad::prelude::{vec2, Vec2};
+
+/// Something that just happened. To add a sound or an effect for something new,
+/// add an event here and handle it in `feedback.rs`.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Event {
+    /// Two balls became one of this level.
+    Merge { level: u32, combo: u32 },
+    /// A ball hit something.
+    Bump(Bump),
+    /// A ball of this level starts to charge up...
+    FinaleCharge { level: u32 },
+    /// ...and goes off.
+    FinaleBlast { level: u32 },
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Loss {
+    /// The pile below went over the dashed line.
+    PiledUp,
+    /// A waiting ball was pushed out of the top.
+    PushedOut,
+}
+
+pub struct World {
+    pub balls: Vec<Body>,
+    /// Merge effects being shown. They do not change the game.
+    pub bursts: Vec<Burst>,
+    pub aim: Option<Aim>,
+    pub finale: Option<Finale>,
+    pub score: u64,
+    /// Merges in a row, time since the last one, and where it was.
+    pub combo: u32,
+    pub combo_age: f32,
+    pub combo_at: Vec2,
+    pub loss: Option<Loss>,
+    /// A ball that reaches this level sets off the big blast. BLAST_OFF means never.
+    pub blast_level: u32,
+    /// The blast setting this game's score counts for: the lowest one used so far,
+    /// because lower numbers make it easier to keep playing.
+    pub record_level: u32,
+    events: Vec<Event>,
+    /// Time until the next new ball, and the current time between balls.
+    spawn_in: f32,
+    spawn_gap: f32,
+    random_state: u64,
+    /// Time that was too short for a full physics step, kept for the next frame.
+    leftover: f32,
+}
+
+impl World {
+    pub fn new(seed: u64) -> Self {
+        Self {
+            balls: Vec::new(),
+            bursts: Vec::new(),
+            aim: None,
+            finale: None,
+            score: 0,
+            combo: 0,
+            combo_age: f32::MAX,
+            combo_at: Vec2::ZERO,
+            loss: None,
+            blast_level: TOP_LEVEL,
+            record_level: TOP_LEVEL,
+            events: Vec::new(),
+            spawn_in: SPAWN_FIRST,
+            spawn_gap: SPAWN_START,
+            random_state: seed | 1, // must not be 0, or every random number would be 0
+            leftover: 0.0,
+        }
+    }
+
+    /// Moves the game forward by `dt` seconds. The physics always uses the same small
+    /// step, so the game plays the same at any frame rate.
+    pub fn update(&mut self, dt: f32) {
+        for burst in &mut self.bursts {
+            burst.age += dt;
+        }
+        self.bursts.retain(|b| b.age < b.time());
+        // After a long freeze, catch up on 0.1 seconds at most.
+        self.leftover += dt.min(0.1);
+        while self.leftover >= STEP {
+            self.leftover -= STEP;
+            if self.loss.is_none() {
+                self.tick();
+            }
+        }
+    }
+
+    /// Hands over everything that happened since the last call.
+    pub fn take_events(&mut self) -> Vec<Event> {
+        std::mem::take(&mut self.events)
+    }
+
+    /// One step of the game.
+    fn tick(&mut self) {
+        self.combo_age += STEP;
+        self.physics_step();
+        self.update_finale();
+        // The blast hides the balls, so meanwhile nothing new appears and nobody loses.
+        if self.finale.is_none() {
+            self.update_spawning();
+            self.check_loss();
+        }
+    }
+
+    fn update_spawning(&mut self) {
+        self.spawn_in -= STEP;
+        if self.spawn_in <= 0.0 {
+            self.spawn();
+            self.spawn_in = self.spawn_gap;
+            self.spawn_gap = (self.spawn_gap * SPAWN_SPEEDUP).max(SPAWN_MIN);
+        }
+    }
+
+    /// Puts a random new ball just above the container and lets it fall in.
+    fn spawn(&mut self) {
+        let level = (self.random() * START_LEVELS as f32) as u32;
+        let r = radius(level) * WAITING_SIZE;
+        let x = LEFT + r + self.random() * (RIGHT - LEFT - 2.0 * r);
+        // If other balls are in the way, start above them, so that balls never overlap.
+        let mut bottom = TOP;
+        for ball in self.balls.iter().filter(|b| b.waiting) {
+            let (min, max) = ball.bounds();
+            if min.x < x + r && max.x > x - r {
+                bottom = bottom.min(min.y);
+            }
+        }
+        self.balls.push(Body::waiting(vec2(x, bottom - r), level));
+    }
+
+    fn check_loss(&mut self) {
+        for ball in &mut self.balls {
+            ball.over = if is_over_limit(ball) { ball.over + STEP } else { 0.0 };
+            if ball.over >= OVER_TIME {
+                self.aim = None;
+                self.loss = Some(if ball.waiting { Loss::PushedOut } else { Loss::PiledUp });
+            }
+        }
+    }
+
+    /// How close the worst ball is to losing the game, 0 to 1: (pile below, waiting balls).
+    pub fn danger(&self) -> (f32, f32) {
+        let worst = |waiting| {
+            let balls = self.balls.iter().filter(|b| b.waiting == waiting);
+            balls.map(|b| b.over / OVER_TIME).fold(0.0, f32::max)
+        };
+        (worst(false), worst(true))
+    }
+
+    /// A random number from 0 to 1 (the "xorshift" method). Its state is saved with the
+    /// game, so closing and opening the app does not change which balls come next.
+    fn random(&mut self) -> f32 {
+        self.random_state ^= self.random_state << 13;
+        self.random_state ^= self.random_state >> 7;
+        self.random_state ^= self.random_state << 17;
+        (self.random_state >> 40) as f32 / (1u64 << 24) as f32
+    }
+}
+
+/// Waiting balls must keep their center inside the container. The top of all other
+/// balls must stay below the dashed line.
+fn is_over_limit(ball: &Body) -> bool {
+    if ball.waiting {
+        ball.center().y < TOP
+    } else {
+        ball.bounds().0.y < LINE
+    }
+}
+
+/// The number shown on a ball: 1, 2, 4, 8...
+pub fn number(level: u32) -> u64 {
+    1 << level
+}

@@ -1,0 +1,58 @@
+# Game design
+
+[中文](design.md) | English
+
+This document explains the rules of the game and the reasons behind them. All numbers are in [`src/config.rs`](../src/config.rs); the names in brackets are the names used there.
+
+## What kind of game
+
+An offline game for commuting, queueing or any dull moment. There is no pressure, and you can stop at any time. So:
+
+- The screen shows only the score, the best score and a pause button.
+- The game is saved whenever you leave. Next time it opens paused and goes on when you are ready.
+- There are no levels, no energy and no missions. The only goal is a better score.
+
+## How a game goes
+
+1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2, 4 or 8 (`START_LEVELS`). At first there is one every 3 seconds (`SPAWN_START`). Each one comes 1% sooner than the one before, down to one every 1.2 seconds (`SPAWN_MIN`).
+2. The player holds any of them, pulls back and lets go. The further the pull, the faster the ball. A pull of 220 gives full power (`DRAG_MAX`); one shorter than 15 is cancelled (`DRAG_MIN`).
+3. The ball falls into the container and pushes against the others. Equal numbers merge.
+4. The game is lost when one of these lasts for 2 seconds (`OVER_TIME`): the pile below is higher than the dashed line, or the center of a waiting ball has been pushed out of the top. Shortly before that, the ball and the line turn red.
+
+Lengths are in "world units". The whole picture is always 540 x 1040 units and is scaled to fit the screen, so the game feels the same on every phone.
+
+## Balls
+
+- Numbers start at 1 and double with each merge. Each step makes the radius 1.2 times as big (`RADIUS_GROWTH`), up to 2048. After that, balls stay the same size.
+- Waiting balls are shrunk to 65% (`WAITING_SIZE`) and grow back quickly after launch. The waiting area is low, and otherwise they would not fit.
+- Launched balls fly past waiting ones without hitting them, so that nothing is knocked away by accident. Equal numbers still merge.
+- A ball launched with force is heavier for a while (`THRUST`), so that it can push others away. This wears off within 1.5 seconds.
+
+## Merging and points
+
+- A new merged ball waits 0.3 seconds before it can merge again (`MERGE_PAUSE`). Without this pause, a chain of merges would be too fast to follow.
+- Each merge scores the new number x the combo. A merge within 1.2 seconds of the last one continues the combo (`COMBO_TIME`). For example, making 2, 4 and 8 in a row scores 2x1 + 4x2 + 8x3 = 34 points.
+- The new ball pushes the balls around it away a little.
+
+## The big blast
+
+When a ball reaches the chosen number, it charges up, blows up and disappears. This frees space, pushes the other balls away and scores 10 times the number (`FINALE_BONUS`).
+
+- The number can be 128, 256, 512, 1024, 2048 or off. It starts at 2048.
+- Bigger numbers get a longer show: 128 charges for 1 second, 2048 for 2 seconds (`FINALE_CHARGE`).
+- The blast hides the balls, so meanwhile no new balls come and nobody can lose.
+- Each choice has its own best score, because smaller numbers make it easier to keep playing. If the setting is changed during a game, the score counts for the smallest number used. "Off" is the hardest choice; after switching to any number, the score counts for that number.
+
+## Effects and sound
+
+| Number made | Picture | Sound |
+| --- | --- | --- |
+| 2 to 8 | A ring of white smoke | Water drop, wood block, guitar |
+| 16 to 64 | White smoke with rays of light | Glass bells, game console, trumpet |
+| 128 and above | Flames, and the picture shakes | Harp, synthesizer, choir, orchestra |
+| 2048 | Flames, and the picture shakes | All instruments together |
+| The number chosen for the big blast | After the effect above, the ball wobbles more and more and bursts into jelly drops and confetti | A charging sound and a blast |
+
+- Longer combos make the burst bigger, the sound higher and the vibration stronger.
+- Hits make a soft, dull sound: louder for harder hits, lower for bigger balls. A resting pile is silent, and so is the launch itself.
+- Only the Android version has sound and vibration.

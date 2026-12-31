@@ -1,0 +1,14 @@
+# Build results
+/target/
+*.apk
+*.idsig
+
+# Never publish signing keys
+*.keystore
+*.jks
+*.p12
+*password*
+
+# Written by tools/*.py for listening only
+/*.wav
+__pycache__/
