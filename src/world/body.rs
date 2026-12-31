@@ -32,6 +32,8 @@ pub struct Body {
     pub cooldown: f32,
     /// How long it has been over the limit without a break.
     pub over: f32,
+    /// It has been completely inside the container. New balls start above it.
+    pub entered: bool,
     /// Time until it may make another hit sound.
     pub quiet: f32,
     /// Current size, where 1 is normal. Waiting balls are smaller.
@@ -63,6 +65,7 @@ impl Body {
             waiting: false,
             cooldown: 0.0,
             over: 0.0,
+            entered: false,
             quiet: 0.0,
             size: 1.0,
             thrust: 0.0,

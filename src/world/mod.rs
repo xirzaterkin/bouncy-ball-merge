@@ -46,7 +46,7 @@ pub enum Event {
 pub enum Loss {
     /// The pile below went over the dashed line.
     PiledUp,
-    /// A waiting ball was pushed out of the top.
+    /// A part of a waiting ball was outside the top.
     PushedOut,
 }
 
@@ -73,8 +73,8 @@ pub struct World {
     pub difficulty: usize,
     pub record_difficulty: usize,
     events: Vec<Event>,
-    /// Time until the next new ball, and the current time between balls. The second one is
-    /// for the easiest difficulty; the others make it shorter.
+    /// Time until the next new ball, and the current time between balls. The difficulty
+    /// makes the second one shorter.
     spawn_in: f32,
     spawn_gap: f32,
     random_state: u64,
@@ -161,7 +161,9 @@ impl World {
     /// One step of the game.
     fn tick(&mut self) {
         self.combo_age += STEP;
-        self.physics_step();
+        for _ in 0..DIFFICULTIES[self.difficulty].speed {
+            self.physics_step();
+        }
         self.update_finale();
         // The blast hides the balls, so meanwhile nothing new appears and nobody loses.
         if self.finale.is_none() {
@@ -180,27 +182,37 @@ impl World {
         }
     }
 
-    /// Puts a random new ball just above the container and lets it fall in.
+    /// Puts a random new ball just above the container and lets it fall in. Out of a few random
+    /// places it takes the one with the most room, so that it does not land on top of others
+    /// and stick out while there is still space next to them.
     fn spawn(&mut self) {
         let level = (self.random() * START_LEVELS as f32) as u32;
         let r = radius(level) * WAITING_SIZE;
-        let x = LEFT + r + self.random() * (RIGHT - LEFT - 2.0 * r);
-        // If other balls are in the way, start above them, so that balls never overlap.
-        let mut bottom = TOP;
-        for ball in self.balls.iter().filter(|b| b.waiting) {
-            let (min, max) = ball.bounds();
-            if min.x < x + r && max.x > x - r {
-                bottom = bottom.min(min.y);
+        // How far a ball could fall at each place before it meets another one.
+        let mut best = (0.0, f32::MIN);
+        for _ in 0..SPAWN_PLACES {
+            let x = LEFT + r + self.random() * (RIGHT - LEFT - 2.0 * r);
+            let boxes = self.balls.iter().filter(|b| b.waiting).map(Body::bounds);
+            let in_the_way = boxes.filter(|(min, max)| min.x < x + r && max.x > x - r);
+            let floor = in_the_way.map(|(min, _)| min.y).fold(self.line, f32::min);
+            if floor > best.1 {
+                best = (x, floor);
             }
         }
-        self.balls.push(Body::waiting(vec2(x, bottom - r), level));
+        // If other balls are in the way, start above them, so that balls never overlap.
+        let (x, floor) = best;
+        self.balls.push(Body::waiting(vec2(x, floor.min(TOP) - r), level));
     }
 
     fn check_loss(&mut self) {
         let line = self.line;
         for ball in &mut self.balls {
-            ball.over = if is_over_limit(ball, line) { ball.over + STEP } else { 0.0 };
-            if ball.over >= OVER_TIME {
+            let limit = if ball.waiting { TOP } else { line };
+            let is_over = ball.bounds().0.y < limit;
+            let pushed_out = is_over && ball.waiting && ball.entered;
+            ball.entered |= !is_over;
+            ball.over = if is_over { ball.over + STEP } else { 0.0 };
+            if pushed_out || ball.over >= over_time(ball) {
                 self.aim = None;
                 self.loss = Some(if ball.waiting { Loss::PushedOut } else { Loss::PiledUp });
             }
@@ -208,12 +220,13 @@ impl World {
     }
 
     /// How close the worst ball is to losing the game, 0 to 1: (pile below, waiting balls).
+    /// Waiting balls count from half their time on, because every new ball starts outside.
     pub fn danger(&self) -> (f32, f32) {
         let worst = |waiting| {
             let balls = self.balls.iter().filter(|b| b.waiting == waiting);
-            balls.map(|b| b.over / OVER_TIME).fold(0.0, f32::max)
+            balls.map(|b| b.over / over_time(b)).fold(0.0, f32::max)
         };
-        (worst(false), worst(true))
+        (worst(false), (worst(true) * 2.0 - 1.0).max(0.0))
     }
 
     /// A random number from 0 to 1 (the "xorshift" method). Its state is saved with the
@@ -226,13 +239,13 @@ impl World {
     }
 }
 
-/// Waiting balls must keep their center inside the container. The top of all other
-/// balls must stay below the dashed line.
-fn is_over_limit(ball: &Body, line: f32) -> bool {
+/// How long a ball may stay over its limit: the top of the container for waiting balls,
+/// the dashed line for all others.
+fn over_time(ball: &Body) -> f32 {
     if ball.waiting {
-        ball.center().y < TOP
+        ENTER_TIME
     } else {
-        ball.bounds().0.y < line
+        OVER_TIME
     }
 }
 

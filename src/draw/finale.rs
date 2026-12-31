@@ -12,6 +12,8 @@ use crate::world::{charge_time, grade, show_time, Finale, World};
 use macroquad::prelude::*;
 use std::f32::consts::TAU;
 
+/// Slower than the balls, so that the drops can be seen flying.
+const JELLY_GRAVITY: f32 = 1400.0;
 const PARTY: [u32; 6] = [0xff5a5a, 0xffc93d, 0x6fe06a, 0x4fd0ff, 0xb486ff, 0xff86cf];
 const PINK: u32 = 0xff9ad5;
 /// Jelly drops bounce at this height.
@@ -142,7 +144,7 @@ fn draw_jelly_drop(view: &View, finale: &Finale, i: usize, t: f32) {
     let (mut y, mut fall, mut left, mut squash) = (start.y, speed.y, t, 0.0f32);
     while left > 0.0 {
         let step = left.min(1.0 / 60.0);
-        fall += GRAVITY * step;
+        fall += JELLY_GRAVITY * step;
         y += fall * step;
         squash *= 0.86;
         if y > FLOOR {

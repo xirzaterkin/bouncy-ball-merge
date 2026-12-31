@@ -61,7 +61,8 @@ impl World {
             .map(|(i, _)| i)
     }
 
-    /// Points along the path the held ball would take in the next 0.6 seconds.
+    /// Points along the path the held ball would take in the next 0.6 seconds,
+    /// or sooner in faster difficulties.
     /// Uses the real physics in an empty world: walls count, other balls do not.
     pub fn preview(&self) -> Vec<Vec2> {
         const DOTS: usize = 12;

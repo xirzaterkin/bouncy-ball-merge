@@ -40,8 +40,7 @@ pub fn radius(level: u32) -> f32 {
 pub const STEP: f32 = 1.0 / 240.0;
 /// Correction rounds in each step. More is more exact, but slower.
 pub const ITERATIONS: usize = 3;
-/// For the easiest difficulty, see DIFFICULTIES.
-pub const GRAVITY: f32 = 1400.0;
+pub const GRAVITY: f32 = 3360.0;
 /// Part of the speed lost in each step, so that rolling balls slow down.
 pub const AIR_DRAG: f32 = 0.0005;
 /// Part of the sliding between touching surfaces removed in each correction.
@@ -71,20 +70,23 @@ pub const WAITING_SIZE: f32 = 0.65;
 pub const GROW_TIME: f32 = 0.25;
 /// Time before the very first ball.
 pub const SPAWN_FIRST: f32 = 0.3;
-/// Time between new balls in the easiest difficulty: it starts here, is multiplied by SPAWN_SPEEDUP after
-/// every ball, and never goes below SPAWN_MIN.
+/// Time between new balls before the difficulty shortens it, see DIFFICULTIES: it starts here, is
+/// multiplied by SPAWN_SPEEDUP after every ball, and never goes below SPAWN_MIN.
 pub const SPAWN_START: f32 = 3.0;
 pub const SPAWN_SPEEDUP: f32 = 0.99;
 pub const SPAWN_MIN: f32 = 1.2;
-/// New balls are picked from this many of the lowest levels: 4 means 1, 2, 4 or 8.
-pub const START_LEVELS: u32 = 4;
+/// New balls are picked from this many of the lowest levels: 3 means 1, 2 or 4.
+pub const START_LEVELS: u32 = 3;
+/// A new ball takes the roomiest of this many random places.
+pub const SPAWN_PLACES: usize = 8;
 
 // ---- Difficulty ----
 
 /// What changes with the difficulty. Everything else is the same for all.
 pub struct Difficulty {
-    /// GRAVITY is multiplied by this, so balls fall faster.
-    pub gravity: f32,
+    /// Physics steps in each step of the game: 4 makes balls move and fall 4 times as fast, along
+    /// the same paths. Timers, such as the time between new balls, are not affected.
+    pub speed: u32,
     /// The time between new balls is multiplied by this. Smaller means that they come sooner.
     pub spawn_time: f32,
     /// Height of the dashed line at the start, and when new balls come at full speed.
@@ -96,9 +98,9 @@ pub struct Difficulty {
 /// The save file stores best scores for each one, so changing the length of this list
 /// also means changing `save.rs`.
 pub const DIFFICULTIES: [Difficulty; 3] = [
-    Difficulty { gravity: 1.0, spawn_time: 1.0, line: [LINE, LINE] },
-    Difficulty { gravity: 1.6, spawn_time: 0.7, line: [130.0, 112.0] },
-    Difficulty { gravity: 2.4, spawn_time: 0.45, line: [115.0, 92.0] },
+    Difficulty { speed: 1, spawn_time: 0.45, line: [LINE, LINE] },
+    Difficulty { speed: 2, spawn_time: 0.36, line: [130.0, 118.0] },
+    Difficulty { speed: 4, spawn_time: 0.28, line: [115.0, 105.0] },
 ];
 
 // ---- Launching ----
@@ -134,8 +136,12 @@ pub const MERGE_PUSH_SPEED: f32 = 260.0;
 
 // ---- Losing ----
 
-/// The game is lost when a ball stays over the limit for this long.
+/// The game is lost when a launched ball stays over the dashed line for this long.
+/// It needs some time, because balls start above the line and may bounce over it.
 pub const OVER_TIME: f32 = 2.0;
+/// New balls fall in from above the container. One that is not all the way in after this time has
+/// no room, and the game is lost. Once inside, any part that sticks out loses at once.
+pub const ENTER_TIME: f32 = 0.6;
 
 // ---- Big blast ----
 

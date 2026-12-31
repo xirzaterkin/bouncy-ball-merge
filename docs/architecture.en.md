@@ -20,7 +20,7 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 **`world/` contains only the rules. It does not know that pictures, sound or phones exist.** Other parts may read its state, but it never calls them. So:
 
 - Changing pictures or sound cannot break the rules, and changing the rules does not touch the pictures.
-- The rules can be tested without a phone or a window. 32 of the 39 automatic tests are for them.
+- The rules can be tested without a phone or a window. 33 of the 40 automatic tests are for them.
 
 ## What each file does
 

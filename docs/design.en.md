@@ -14,10 +14,12 @@ An offline game for commuting, queueing or any dull moment. There is no pressure
 
 ## How a game goes
 
-1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2, 4 or 8 (`START_LEVELS`). In the easiest difficulty, there is one every 3 seconds at first (`SPAWN_START`). Each one comes 1% sooner than the one before, down to one every 1.2 seconds (`SPAWN_MIN`).
+1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2 or 4 (`START_LEVELS`), if possible in a free place (`SPAWN_PLACES`). Each comes 1% sooner than the one before (`SPAWN_SPEEDUP`), up to a limit; the times depend on the difficulty.
 2. The player holds any of them, pulls back and lets go. The further the pull, the faster the ball. A pull of 220 gives full power (`DRAG_MAX`); one shorter than 15 is cancelled (`DRAG_MIN`).
 3. The ball falls into the container and pushes against the others. Equal numbers merge.
-4. The game is lost when one of these lasts for 2 seconds (`OVER_TIME`): the pile below is higher than the dashed line, or the center of a waiting ball has been pushed out of the top. Shortly before that, the ball and the line turn red.
+4. The game is lost in either of these cases:
+   - Any part of a waiting ball is above the container. This counts at once. New balls fall in from above and must be all the way in after 0.6 seconds (`ENTER_TIME`); one that finds no room also loses the game.
+   - The pile below stays higher than the dashed line for 2 seconds (`OVER_TIME`). Balls are launched from above the line and may bounce back over it, so they need some time. Shortly before the end, the ball and the line turn red.
 
 Lengths are in "world units". The whole picture is always 540 x 1040 units and is scaled to fit the screen, so the game feels the same on every phone.
 
@@ -25,14 +27,15 @@ Lengths are in "world units". The whole picture is always 540 x 1040 units and i
 
 It is chosen in the pause menu and starts at the easiest. The numbers are in `DIFFICULTIES`:
 
-| Difficulty | Gravity | Time between new balls | Height above the line |
+| Difficulty | Speed of the balls | Time between new balls | Height above the line |
 | --- | --- | --- | --- |
-| Easy | 1x | 3 seconds, at least 1.2 | 105 |
-| Normal | 1.6x | 2.1 seconds, at least 0.84 | shrinks from 90 to 72 |
-| Hard | 2.4x | 1.35 seconds, at least 0.54 | shrinks from 75 to 52 |
+| Easy | 1x | 1.35 seconds, at least 0.54 | 105 |
+| Normal | 2x | 1.08 seconds, at least 0.43 | shrinks from 90 to 78 |
+| Hard | 4x | 0.84 seconds, at least 0.34 | shrinks from 75 to 65 |
 
 - The dashed line rises as new balls come faster, and stops when they come at full speed. It moves slowly (`LINE_SPEED`), so that it does not throw waiting balls around.
-- More gravity makes balls fall faster. The launch speed stays the same, so a shot upwards does not get as high; the dots shown while aiming take this into account.
+- Balls are made faster by running more physics steps (`speed`): launching, falling and rolling all speed up equally and the paths stay the same, so aiming feels the same. Timers such as the time between new balls and for combos are not affected.
+- A height of 65 is just enough for a 4. With less, new balls would stick out of the top as soon as they come in.
 - A change works at once, without a restart.
 - Each difficulty has its own best scores. If it is changed during a game, the score counts for the easiest one used. As long as there are no points yet, it is as if the game had started with the new choice.
 

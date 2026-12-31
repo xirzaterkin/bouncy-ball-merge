@@ -28,15 +28,15 @@ One tap in the pause menu changes the look at once, even in the middle of a game
   <img src="docs/images/skin-faces.png" width="24%" alt="Faces">
 </p>
 
-## Three difficulties, from relaxed to frantic
+## Three difficulties, each more frantic
 
 In harder games, balls fall faster and come sooner, and the dashed line is higher up, so fewer balls can wait at the top. In Normal and Hard, the line keeps creeping up as you play.
 
 | Difficulty | New balls | Room at the top | Good for |
 | --- | --- | --- | --- |
-| Easy | Every 3 seconds, speeding up to 1.2 | The most, and it stays that way | Waiting for the train |
-| Normal | Every 2.1 seconds, speeding up to 0.84 | Less, and slowly shrinking | Going for a high score |
-| Hard | Every 1.35 seconds, speeding up to 0.54 | About one row | Testing how fast you are |
+| Easy | Every 1.35 seconds, speeding up to 0.54 | The most, and it stays that way | Getting the hang of it |
+| Normal | Every 1.08 seconds, speeding up to 0.43 | Less, and slowly shrinking | Going for a high score |
+| Hard | Every 0.84 seconds, speeding up to 0.34 | About one row | Testing how fast you are |
 
 <p>
   <img src="docs/images/difficulty-easy.png" width="24%" alt="Easy: the line is low and there is plenty of room at the top">
@@ -45,13 +45,23 @@ In harder games, balls fall faster and come sooner, and the dashed line is highe
 
 Each difficulty keeps its own best scores. Switch in the pause menu whenever you like.
 
+## New in 1.5.0
+
+- New balls are never bigger than 4.
+- The game ends as soon as any part of a waiting ball sticks out of the top.
+- Balls fall faster: Easy is now as fast as Hard used to be, Normal is twice as fast as that, and Hard 4 times.
+
+<p>
+  <img src="docs/images/sticking-out.png" width="24%" alt="A waiting ball sticks out of the top and the game is over">
+</p>
+
 ## How to play
 
 - Soft numbered balls keep appearing at the top. Hold one, pull back like a slingshot and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
 - When two balls with the same number touch below the dashed line, they merge into a bigger one with twice the number. Above the line nothing merges, so shoot the balls down before too many pile up.
 - Merge again quickly to build a combo. The longer the chain, the more points you get, the bigger the smoke, the higher the notes and the stronger the buzz.
 - A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
-- The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen. There are no levels and no energy bars: your only rival is your own best score.
+- The game ends when the pile rises above the dashed line, or when any part of a ball at the top gets pushed out. There are no levels and no energy bars: your only rival is your own best score.
 
 ## Features
 

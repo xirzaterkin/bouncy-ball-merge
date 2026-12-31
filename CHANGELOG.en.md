@@ -2,6 +2,21 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.5.0
+
+- New balls are never bigger than 4; there are no new 8s any more.
+- The game ends as soon as any part of a waiting ball is above the container. Before, its center had to be outside for 2 seconds. New balls fall in from above and have 0.6 seconds to get all the way in.
+- All difficulties are faster. This includes launching and falling; the paths of the balls stay the same:
+
+  | Difficulty | Speed of the balls (compared with Hard in 1.4.0) | Time between new balls | Height above the line |
+  | --- | --- | --- | --- |
+  | Easy | 1x | 1.35 seconds, at least 0.54 (like Hard before) | 105 |
+  | Normal | 2x | 1.08 seconds, at least 0.43 | shrinks from 90 to 78 |
+  | Hard | 4x | 0.84 seconds, at least 0.34 | shrinks from 75 to 65 |
+
+- New balls look for a place with room, instead of landing on others while there is still space next to them.
+- Best scores and the unfinished game from before are kept.
+
 ## 1.4.0
 
 - Balls above the dashed line no longer merge; they have to be launched first. Before, waiting balls also merged on their own.

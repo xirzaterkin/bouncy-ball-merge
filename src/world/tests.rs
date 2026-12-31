@@ -41,8 +41,9 @@ fn run(w: &mut World, seconds: f32) {
         w.physics_step();
         for ball in &w.balls {
             for Wall { normal, offset } in container_walls() {
+                // Right after a merge, a squashed ball may stick out a little for one step.
                 for p in ball.points() {
-                    assert!(normal.dot(p) - offset > -0.5, "outside the container: {p}");
+                    assert!(normal.dot(p) - offset > -4.0, "outside the container: {p}");
                 }
             }
         }
@@ -109,8 +110,9 @@ fn waiting_ball_rests_on_line_and_launched_ball_falls_through() {
 #[test]
 fn spawns_speed_up_to_a_limit() {
     let mut w = World::new(3);
-    play(&mut w, 3.5);
+    play(&mut w, SPAWN_FIRST + SPAWN_START * DIFFICULTIES[0].spawn_time + 0.1);
     assert_eq!(w.balls.len(), 2);
+    assert!(w.balls.iter().all(|b| number(b.level) <= 4));
     for _ in 0..200 {
         w.spawn_in = 0.0;
         w.tick();
@@ -119,7 +121,7 @@ fn spawns_speed_up_to_a_limit() {
     assert_eq!(w.spawn_gap, SPAWN_MIN);
 }
 
-/// Harder means that balls fall faster and come sooner. The first difficulty plays like version 1.0.0.
+/// Harder means that balls fall faster and come sooner.
 #[test]
 fn harder_games_are_faster() {
     let mut last = (f32::MAX, 0);
@@ -204,7 +206,7 @@ fn nothing_merges_above_the_line() {
     put_waiting(&mut w, 240.0, 2);
     // A launched ball that flies through a waiting one and comes back down.
     put_waiting(&mut w, 400.0, 1);
-    put(&mut w, vec2(400.0, 500.0), vec2(0.0, -1100.0), 1);
+    put(&mut w, vec2(400.0, 500.0), vec2(0.0, -1700.0), 1);
     let mut highest = f32::MAX;
     for _ in 0..(3.0 / STEP) as usize {
         w.tick();
@@ -259,6 +261,33 @@ fn line_rises_with_difficulty_and_time() {
     }
     assert!(fastest < 150.0, "thrown around: {fastest}");
     assert!(w.loss.is_none() && w.balls.iter().all(|b| b.bounds().1.y < w.line + 1.5));
+}
+
+/// Any part outside the top loses at once, but a new ball gets time to fall in.
+#[test]
+fn sticking_out_of_the_top_loses() {
+    for difficulty in 0..DIFFICULTIES.len() {
+        let mut w = quiet();
+        w.set_difficulty(difficulty);
+        w.spawn();
+        play(&mut w, 1.0);
+        assert_eq!((w.balls.len(), w.loss), (1, None));
+        // Inside, pushed up so that a small part is out while the center is still far inside.
+        w.balls[0].push(vec2(0.0, -900.0));
+        while w.loss.is_none() && w.balls[0].center().y > TOP {
+            w.tick();
+        }
+        assert_eq!(w.loss, Some(Loss::PushedOut));
+        assert!(w.balls[0].center().y > TOP);
+    }
+    // A ball that never gets in, because others are in the way.
+    let mut w = quiet();
+    w.balls.push(Body::waiting(vec2(270.0, TOP - 200.0), 2));
+    w.balls[0].push(vec2(0.0, -1500.0));
+    play(&mut w, ENTER_TIME - 0.05);
+    assert_eq!(w.loss, None);
+    play(&mut w, 0.1);
+    assert_eq!(w.loss, Some(Loss::PushedOut));
 }
 
 #[test]
@@ -686,14 +715,19 @@ fn harder_games_end_sooner() {
     let mut last = (f32::MAX, f32::MAX);
     for difficulty in 0..DIFFICULTIES.len() {
         let (played, score) = simple_player_time(difficulty, 1, 1.4);
-        let mut w = World::new(77);
-        w.set_difficulty(difficulty);
         let mut idle = 0.0;
-        while w.loss.is_none() && idle < 400.0 {
-            play(&mut w, 1.0);
-            idle += 1.0;
+        let mut fewest = usize::MAX;
+        for seed in 1..=10 {
+            let mut w = World::new(seed * 77);
+            w.set_difficulty(difficulty);
+            while w.loss.is_none() {
+                play(&mut w, 0.1);
+                idle += 0.1 / 10.0;
+            }
+            fewest = fewest.min(w.balls.len());
         }
-        println!("difficulty {difficulty}: player {played:.0} s, score {score}; doing nothing {idle} s");
+        println!("difficulty {difficulty}: player {played:.0} s, score {score}; doing nothing {idle:.1} s, {fewest} balls");
+        assert!(fewest >= 6, "lost although there was still room");
         assert!(played < last.0 * 0.8 && idle < last.1 * 0.8);
         last = (played, idle);
     }
