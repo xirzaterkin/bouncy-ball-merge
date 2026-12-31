@@ -34,12 +34,13 @@ Without `KEYSTORE`, a test key is made automatically. An app signed with it is o
 | --- | --- |
 | Power, gravity, softness, speed of new balls, points | `src/config.rs` |
 | Colors of balls and buttons | `src/draw/style.rs` |
-| Place of the buttons, text on the screen | `src/ui.rs`; new characters need a new font file, see below |
+| Place and look of the buttons | `src/ui.rs` |
+| Text on the screen, translations | The file of that language in `src/text/`; new characters need new font files, see below |
 | Effect of a merge | `src/draw/burst.rs` |
 | Effect of the big blast | `src/draw/finale.rs` |
 | Volume and pitch of sounds, strength of vibration | "Sound and vibration" in `src/config.rs` |
 | A sound effect | Replace the file with the same name in `android/res/raw/` |
-| Name of the game | `android/res/values/strings.xml` (on the phone) and `TITLE` in `src/lib.rs` (window on the computer) |
+| Name of the game | `android/res/values/strings.xml` (on the phone; `values-zh` for Chinese phones) and `TITLE` in `src/lib.rs` (window on the computer) |
 | English name of the project | `name` in `Cargo.toml`, the titles of `README.en.md` and `README.ja.md`, and the file name in `android/build-apk.sh` |
 
 ### Example 1: new balls from 1 to 16
@@ -61,9 +62,16 @@ The compiler checks that `press` handles every button, so you cannot forget one.
 4. `src/world/save_text.rs`: save the mark too, and make sure that old files can still be read.
 5. `src/feedback.rs` decides how it sounds, `src/draw/scene.rs` how it looks.
 
+### Example 4: another language
+
+1. Copy `src/text/en.rs`, name it after the two-letter code of the language, such as `it.rs` for Italian, and translate the text in it.
+2. `src/text/mod.rs`: add `mod it;` at the top and add the language to `LANGUAGES`. If a text is missing, the game does not compile.
+3. Update the fonts as described in the next section. For letters that none of the three fonts has, such as Thai, also add a font to `Typeface`, `src/draw/fonts.rs` and `tools/make_font.py`.
+4. The language menu is full with its 10 places. For more, change `language_rect` in `src/ui.rs`.
+
 ## Easy mistakes
 
-- **New Chinese characters do not show up**: to save space, the font file only holds the characters in use. After adding text with new ones, download the full font and run `python3 tools/make_font.py full-font.ttf`.
+- **New characters do not show up**: to save space, the font files only hold the characters in use. After adding text with new ones, download the three full fonts into one folder and run `python3 tools/make_font.py folder`. The top of `tools/make_font.py` says where to get them.
 - **Java and Rust functions must match**: `src/android.rs` calls functions in `MainActivity.java` by name. If a name or the number of arguments differs, it still compiles, but the app crashes when the function is called.
 - **Do not delete `setFullScreen` in `MainActivity.java`**: nothing seems to use it, but macroquad calls it at the start.
 - **macroquad is fixed at 0.4.16**: before moving to another version, test on a phone again. The two points above depend on how it works inside.

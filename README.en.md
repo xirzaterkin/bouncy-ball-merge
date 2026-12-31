@@ -23,13 +23,12 @@ Waiting in line, riding the train, waiting for food: there is always a spare min
 
 ## Features
 
+- Nine languages: Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian. The game follows your phone, or you can choose one in the pause menu.
 - Three difficulties: Easy to unwind, Hard to keep your hands full, with balls that fall faster and come sooner. Each one keeps its own best scores.
 - No internet, no ads and no data collection. The Android version asks for one permission only: vibration.
 - Your game is saved automatically whenever you leave.
 - Every number has its own merge sound. Sound, music and vibration can each be turned off.
 - Written in Rust. The soft, bouncy balls use the game's own physics, without a physics engine.
-
-The text in the game is currently in Chinese only.
 
 ## Download and run
 
@@ -63,4 +62,4 @@ The most important idea: **the rules know nothing about pictures or sound**. The
 
 ## License
 
-Code, music and sound effects are under the [MIT license](LICENSE). The font is ZCOOL KuaiLe, under the [SIL Open Font License](assets/font-OFL.txt). For the libraries used, see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).
+Code, music and sound effects are under the [MIT license](LICENSE). The fonts are ZCOOL KuaiLe, M PLUS Rounded 1c and Jua, all under the [SIL Open Font License](assets/font-OFL.txt). For the libraries used, see [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt).

@@ -34,12 +34,13 @@ ANDROID_HOME=/安卓SDK的路径 KEYSTORE=/签名密钥的路径 KEYSTORE_PASS=�
 | --- | --- |
 | 力度、重力、软硬、冒球快慢、分数倍数 | `src/config.rs` |
 | 球和界面的颜色 | `src/draw/style.rs` |
-| 按钮的位置、界面上的字 | `src/ui.rs`；用到新的字要更新字体，见下文 |
+| 按钮的位置和样子 | `src/ui.rs` |
+| 界面上的字、翻译 | `src/text/` 里对应语言的文件；用到新的字要更新字体，见下文 |
 | 合成时的画面 | `src/draw/burst.rs` |
 | 大爆炸的画面 | `src/draw/finale.rs` |
 | 声音的大小和音高、震动的轻重 | `src/config.rs` 里“Sound and vibration”一段 |
 | 换一个音效 | 替换 `android/res/raw/` 里的同名文件 |
-| 游戏的名字 | `android/res/values/strings.xml`（手机上）和 `src/lib.rs` 的 `TITLE`（电脑窗口） |
+| 游戏的名字 | `android/res/values/strings.xml`（手机上，中文手机用 `values-zh`）和 `src/lib.rs` 的 `TITLE`（电脑窗口） |
 | 项目的英文名 | `Cargo.toml` 的 `name`、`README.en.md` 和 `README.ja.md` 的标题、`android/build-apk.sh` 里的安装包文件名 |
 
 ### 例一：把新球改成从 1 到 16 里随机
@@ -61,9 +62,16 @@ ANDROID_HOME=/安卓SDK的路径 KEYSTORE=/签名密钥的路径 KEYSTORE_PASS=�
 4. `src/world/save_text.rs`：把标记也存下来，并保证旧存档还能读。
 5. `src/feedback.rs` 决定它的声音，`src/draw/scene.rs` 决定它的样子。
 
+### 例四：加一种语言
+
+1. 复制 `src/text/en.rs`，改成新语言的两位代码，例如意大利语是 `it.rs`，翻译里面的字。
+2. `src/text/mod.rs`：在开头加一行 `mod it;`，再加进 `LANGUAGES`。漏翻了哪一句，编译就通不过。
+3. 按下一节的说明更新字体。现有的三个字体都没有的文字，例如泰文，还要在 `Typeface`、`src/draw/fonts.rs` 和 `tools/make_font.py` 里加一个新字体。
+4. 语言菜单正好排满 10 格，再加就要在 `src/ui.rs` 里调整 `language_rect`。
+
 ## 容易踩的坑
 
-- **新的汉字显示不出来**：为了省空间，字体文件只包含用到的字。界面加了新字，要下载完整字体，运行 `python3 tools/make_font.py 完整字体.ttf`。
+- **新的字显示不出来**：为了省空间，字体文件只包含用到的字。界面加了新字，要把三个完整字体下载到同一个文件夹，运行 `python3 tools/make_font.py 文件夹`。下载地址写在 `tools/make_font.py` 开头。
 - **Java 和 Rust 的函数要对上**：`src/android.rs` 按名字调用 `MainActivity.java` 里的函数。名字或参数个数对不上时，编译不会报错，运行时才闪退。
 - **`MainActivity.java` 里的 `setFullScreen` 不能删**：看起来没人用，其实 macroquad 启动时会调用它。
 - **macroquad 固定在 0.4.16**：升级前要重新在手机上测试，上面两条都和它的内部做法有关。

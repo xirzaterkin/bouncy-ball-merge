@@ -16,6 +16,8 @@ import android.view.SurfaceView;
 import android.view.View;
 import android.view.WindowManager.LayoutParams;
 
+import java.util.Locale;
+
 import quad_native.QuadNative;
 
 /**
@@ -48,8 +50,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback {
         try {
             // Tells src/save.rs where to put the save file.
             Os.setenv("SOFTBALL_DIR", getFilesDir().getPath(), true);
+            // Tells src/text/mod.rs the language of the phone.
+            Os.setenv("SOFTBALL_LANG", Locale.getDefault().getLanguage(), true);
         } catch (ErrnoException e) {
-            Log.w("softball", "The game cannot be saved", e);
+            Log.w("softball", "Cannot pass on the save folder or the language", e);
         }
         QuadNative.activityOnCreate(this);
     }

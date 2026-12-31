@@ -1,4 +1,4 @@
-The game contains the libraries below. The font has its own license in assets/font-OFL.txt.
+The game contains the libraries below. The fonts have their own license in assets/font-OFL.txt.
 
 ================================================================================
 adler2 2.0.1

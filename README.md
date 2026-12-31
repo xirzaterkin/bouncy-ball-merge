@@ -23,6 +23,7 @@
 
 ## 特点
 
+- 游戏里的文字有 9 种语言：中文、英语、日语、韩语、西班牙语、法语、德语、葡萄牙语、俄语。默认跟随手机，也可以在暂停菜单里换。
 - 三档难度：想放松就选“简单”，想手忙脚乱就选“困难”，球落得更快，来得也更勤。每档各记各的最高分。
 - 不联网，没有广告，也不收集任何数据。安卓版只用到一个权限：震动。
 - 随时退出都会自动存档。
@@ -61,4 +62,4 @@
 
 ## 许可
 
-代码、音乐和音效使用 [MIT 许可](LICENSE)。字体是站酷快乐体，使用 [SIL 开放字体许可](assets/font-OFL.txt)。用到的其他库见 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。
+代码、音乐和音效使用 [MIT 许可](LICENSE)。字体是站酷快乐体、M PLUS Rounded 1c 和 Jua，都使用 [SIL 开放字体许可](assets/font-OFL.txt)。用到的其他库见 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)。

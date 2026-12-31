@@ -10,11 +10,12 @@ mod feedback;
 mod game;
 mod input;
 mod save;
+mod text;
 mod ui;
 mod world;
 
 use config::{AWAY_TIME, SAVE_EVERY};
-use draw::View;
+use draw::{Fonts, View};
 use game::Game;
 use input::{Input, Pointer};
 use macroquad::prelude::*;
@@ -46,8 +47,7 @@ fn window_conf() -> Conf {
 }
 
 async fn main_loop() {
-    // The font file only holds the characters the game uses. See docs/development.md.
-    let font = load_ttf_font_from_bytes(include_bytes!("../assets/font.ttf")).unwrap();
+    let fonts = Fonts::load();
     let mut input = Input::new();
     let mut game = Game::load();
     let mut since_save = 0.0;
@@ -72,8 +72,8 @@ async fn main_loop() {
             since_save = 0.0;
         }
 
-        draw::draw_world(&view, &font, game.shown_world());
-        ui::draw(&view, &font, &game);
+        draw::draw_world(&view, &fonts, game.texts(), game.shown_world());
+        ui::draw(&view, &fonts, &game);
         next_frame().await;
     }
 }

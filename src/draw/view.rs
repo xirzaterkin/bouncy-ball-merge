@@ -68,6 +68,19 @@ impl View {
         self.text_zoomed(font, text, center, size, 1.0, color);
     }
 
+    /// One line of text that is made smaller if it is wider than `width`, because some languages
+    /// need longer words. All text of one size has the same baseline, so that it lines up.
+    pub fn text_fitted(&self, font: &Font, text: &str, center: Vec2, size: f32, width: f32, color: Color) {
+        let measure =
+            |text, size: f32| measure_text(text, Some(font), (size * self.scale).max(1.0) as u16, 1.0);
+        let size = size * (width * self.scale / measure(text, size).width).min(1.0);
+        let font_size = (size * self.scale).max(1.0) as u16;
+        let center = self.to_screen(center);
+        let x = center.x - measure(text, size).width / 2.0;
+        let y = center.y + measure("H", size).height / 2.0;
+        draw_text_ex(text, x, y, TextParams { font: Some(font), font_size, color, ..Default::default() });
+    }
+
     /// For text that changes its size: `size` stays the same and only `zoom` changes.
     /// A new `size` in every frame would make macroquad store new letter pictures every time.
     pub fn text_zoomed(&self, font: &Font, text: &str, center: Vec2, size: f32, zoom: f32, color: Color) {

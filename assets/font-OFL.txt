@@ -1,4 +1,13 @@
+The game uses parts of three fonts. All three are under the same license.
+
+font-chinese.ttf, made from ZCOOL KuaiLe:
 Copyright 2018 The ZCOOL KuaiLe Project Authors (https://github.com/googlefonts/zcool-kuaile)
+
+font-rounded.ttf, made from M PLUS Rounded 1c Bold:
+Copyright 2016 The Rounded M+ Project Authors.
+
+font-korean.ttf, made from Jua:
+Copyright 2018 The BM JUA Project Authors
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

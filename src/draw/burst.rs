@@ -164,12 +164,12 @@ pub fn shake(world: &World) -> Vec2 {
 }
 
 /// "Combo x3" where the last merge was, from the second merge on.
-pub fn draw_combo(view: &View, font: &Font, world: &World) {
+pub fn draw_combo(view: &View, font: &Font, word: &str, world: &World) {
     let t = world.combo_age / COMBO_SHOW;
     if world.combo < 2 || t >= 1.0 {
         return;
     }
-    let text = format!("连击 x{}", world.combo);
+    let text = format!("{word} x{}", world.combo);
     // Longer combos are bigger and redder.
     let grow = (1.0 + 0.1 * (world.combo - 2) as f32).min(1.6);
     let zoom = grow * jelly(t * 3.0) * (1.0 - span(t, 0.8, 1.0));

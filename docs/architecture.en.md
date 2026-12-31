@@ -20,7 +20,7 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 **`world/` contains only the rules. It does not know that pictures, sound or phones exist.** Other parts may read its state, but it never calls them. So:
 
 - Changing pictures or sound cannot break the rules, and changing the rules does not touch the pictures.
-- The rules can be tested without a phone or a window. 30 of the 36 automatic tests are for them.
+- The rules can be tested without a phone or a window. 30 of the 37 automatic tests are for them.
 
 ## What each file does
 
@@ -33,6 +33,7 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 | `src/config.rs` | **All the numbers you can tune** |
 | `src/game.rs` | Everything around the rules: pause, settings, best scores, restart, trying out the blast |
 | `src/ui.rs` | Score, place and look of the buttons, panels for "paused" and "game over" |
+| `src/text/` | The words on the screen: `mod.rs` decides which language to use, and each language has its own file |
 | `src/input.rs` | Turns touches and the mouse into the same kinds of event |
 | `src/save.rs` | Reads and writes the save file |
 | `src/feedback.rs` | Which sound and vibration belongs to each event, how loud and how strong |
@@ -59,6 +60,7 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 | `scene.rs` | Container, dashed line, balls, aiming line |
 | `burst.rs` | Smoke, rays and flames of a merge, and the combo text |
 | `finale.rs` | Charging, jelly and confetti of the big blast |
+| `fonts.rs` | Loads the three font files and decides which language uses which |
 | `style.rs` | Colors |
 | `motion.rs` | Small formulas that make movement lively, such as "go too far and swing back" |
 | `view.rs` | Converts world units to pixels; draws circles, lines and text |
@@ -73,7 +75,7 @@ The screen is redrawn about 60 times a second. Each time is called a frame. In e
 | `android/java/quad_native/QuadNative.java` | Interface fixed by macroquad; must not change |
 | `android/res/` | Icon, app name, sounds and music |
 | `android/build-apk.sh` | Builds the Android app |
-| `assets/` | The font and its license |
+| `assets/` | The three font files and their license |
 | `docs/` | Documentation, with the same content in Chinese and English |
 | `tools/` | Small programs that make the sounds, music, font and license list; rarely needed |
 

@@ -20,7 +20,7 @@ for target in TARGETS:
     tree = cargo("tree", "--locked", "--target", target, "-e", "normal", "--prefix", "none", "--format", "{p}")
     used |= {tuple(line.split()[:2]) for line in tree.splitlines()}
 
-parts = ["The game contains the libraries below. The font has its own license in assets/font-OFL.txt.\n"]
+parts = ["The game contains the libraries below. The fonts have their own license in assets/font-OFL.txt.\n"]
 for package in sorted(json.loads(cargo("metadata", "--locked", "--format-version", "1"))["packages"], key=lambda p: p["name"]):
     if package["source"] is None or (package["name"], "v" + package["version"]) not in used:
         continue

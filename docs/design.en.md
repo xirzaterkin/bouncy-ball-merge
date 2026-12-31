@@ -57,6 +57,13 @@ When a ball reaches the chosen number, it charges up, blows up and disappears. T
 - The blast hides the balls, so meanwhile no new balls come and nobody can lose.
 - In every difficulty, each choice has its own best score, because smaller numbers make it easier to keep playing. If the setting is changed during a game, the score counts for the smallest number used. "Off" is the hardest choice; after switching to any number, the score counts for that number.
 
+## Languages
+
+- The text comes in nine languages, one file for each in `src/text/`.
+- The game follows the language of the phone, or uses English if it does not have that one. Once the player has chosen a language in the pause menu, the game keeps it.
+- The language button always has the English word "Language" on it, so that players who chose a language they cannot read find their way back.
+- Some languages need longer words. Text that does not fit is made smaller.
+
 ## Effects and sound
 
 | Number made | Picture | Sound |

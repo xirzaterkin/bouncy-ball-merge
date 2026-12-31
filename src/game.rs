@@ -5,6 +5,7 @@ use crate::config::*;
 use crate::feedback::Feedback;
 use crate::input::Pointer;
 use crate::save::{self, Bests, Settings};
+use crate::text::{self, Texts};
 use crate::world::World;
 use macroquad::miniquad::date;
 
@@ -21,6 +22,10 @@ pub enum Button {
     Difficulty(usize),
     /// Choose the level that sets off the big blast.
     Blast(u32),
+    /// Open or close the language menu.
+    LanguageMenu(bool),
+    /// Choose a language. None means the language of the phone.
+    Language(Option<&'static str>),
     /// Watch the blast without touching the real game.
     Demo,
 }
@@ -31,6 +36,9 @@ pub struct Game {
     pub paused: bool,
     /// This game has beaten the best score.
     pub new_best: bool,
+    /// The language menu is open, on top of the pause menu.
+    pub choosing_language: bool,
+    system_texts: &'static Texts,
     bests: Bests,
     /// A separate world that shows the blast. The real game waits meanwhile.
     demo: Option<World>,
@@ -45,7 +53,17 @@ impl Game {
         let world = saved.unwrap_or_else(|| new_world(settings));
         let feedback = Feedback::default();
         feedback.music(settings.music);
-        Self { world, settings, paused, new_best: false, bests, demo: None, feedback }
+        Self {
+            world,
+            settings,
+            paused,
+            new_best: false,
+            choosing_language: false,
+            system_texts: text::of_system(),
+            bests,
+            demo: None,
+            feedback,
+        }
     }
 
     pub fn store(&self) {
@@ -67,6 +85,11 @@ impl Game {
     /// The world to draw: the demo while it runs, otherwise the real game.
     pub fn shown_world(&self) -> &World {
         self.demo.as_ref().unwrap_or(&self.world)
+    }
+
+    /// The words to show, in the chosen language.
+    pub fn texts(&self) -> &'static Texts {
+        self.settings.language.and_then(text::find).unwrap_or(self.system_texts)
     }
 
     /// Best score for the difficulty and blast setting this game counts for.
@@ -100,6 +123,12 @@ impl Game {
             Button::Blast(level) => {
                 self.settings.blast_level = level;
                 self.world.set_blast_level(level);
+                self.store();
+            }
+            Button::LanguageMenu(open) => self.choosing_language = open,
+            Button::Language(code) => {
+                self.settings.language = code;
+                self.choosing_language = false;
                 self.store();
             }
             // With the blast set to "off", the demo shows the one for 2048.

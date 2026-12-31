@@ -2,6 +2,12 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.2.0
+
+- The text in the game comes in nine languages: Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian.
+- The game follows the language of the phone, and uses English if it does not have that language. You can also choose one with "Language" at the bottom of the pause menu.
+- Name on the home screen: 弹球游戏 on Chinese phones, Bouncy Ball Merge on all others.
+
 ## 1.1.0
 
 - Three difficulties. Choose one in the pause menu; you can change it at any time:

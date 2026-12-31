@@ -3,6 +3,7 @@
 //! Players have files in this format. When you change it, old files must still load.
 
 use crate::config::{BLAST_LEVELS, DIFFICULTIES, TOP_LEVEL};
+use crate::text;
 use crate::world::{Body, World};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -24,11 +25,20 @@ pub struct Settings {
     pub blast_level: u32,
     /// Index in DIFFICULTIES.
     pub difficulty: usize,
+    /// Code of a language in `text::LANGUAGES`. None means the language of the phone.
+    pub language: Option<&'static str>,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { sound: true, music: true, vibrate: true, blast_level: TOP_LEVEL, difficulty: 0 }
+        Self {
+            sound: true,
+            music: true,
+            vibrate: true,
+            blast_level: TOP_LEVEL,
+            difficulty: 0,
+            language: None,
+        }
     }
 }
 
@@ -82,17 +92,19 @@ fn path() -> Option<PathBuf> {
 }
 
 /// Second line: best score for 2048, sound, vibration, music, blast setting, the other best
-/// scores of the easiest difficulty, difficulty, then all best scores of the harder ones.
+/// scores of the easiest difficulty, difficulty, then all best scores of the harder ones,
+/// and the language, or "auto".
 /// The order looks odd because new values were only ever added at the end.
 /// After that comes the unfinished game; a lost game is left out.
 fn encode(bests: Bests, settings: Settings, world: &World) -> String {
-    let Settings { sound, vibrate, music, blast_level, difficulty } = settings;
+    let Settings { sound, vibrate, music, blast_level, difficulty, language } = settings;
     let [off, b128, b256, b512, b1024, b2048] = bests.0[0];
     let harder: String = bests.0[1..].iter().flatten().map(|best| format!(" {best}")).collect();
     let flags = format!("{} {} {}", sound as u8, vibrate as u8, music as u8);
     let game = if world.loss.is_none() { world.to_text() } else { String::new() };
+    let language = language.unwrap_or("auto");
     let easiest = format!("{off} {b128} {b256} {b512} {b1024}");
-    format!("{HEADER}\n{b2048} {flags} {blast_level} {easiest} {difficulty}{harder}\n{game}")
+    format!("{HEADER}\n{b2048} {flags} {blast_level} {easiest} {difficulty}{harder} {language}\n{game}")
 }
 
 fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
@@ -116,12 +128,14 @@ fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
     for best in bests.0[1..].iter_mut().flatten() {
         *best = values.next().and_then(|v| v.parse().ok()).unwrap_or(0);
     }
+    let language = values.next().and_then(text::find).map(|t| t.code);
     let settings = Settings {
         sound,
         music,
         vibrate,
         blast_level: blast_level.unwrap_or(TOP_LEVEL),
         difficulty: difficulty.unwrap_or(0),
+        language,
     };
 
     let mut world = World::from_text(game);
@@ -145,15 +159,23 @@ mod tests {
         let mut w = World::new(5);
         w.set_difficulty(1);
         w.score = 33;
-        let settings = Settings { sound: false, vibrate: true, music: false, blast_level: 8, difficulty: 2 };
+        let settings = Settings {
+            sound: false,
+            vibrate: true,
+            music: false,
+            blast_level: 8,
+            difficulty: 2,
+            language: Some("ja"),
+        };
         let bests = Bests([[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18]]);
         let (loaded, kept, game) = decode(&encode(bests, settings, &w)).unwrap();
         let game = game.unwrap();
         assert_eq!((loaded, kept, game.score, game.blast_level), (bests, settings, 33, 8));
         assert_eq!((game.difficulty, game.record_difficulty), (2, 1));
         w.loss = Some(Loss::PiledUp);
-        let (loaded, _, game) = decode(&encode(bests, settings, &w)).unwrap();
-        assert!(loaded == bests && game.is_none());
+        let settings = Settings { language: None, ..settings };
+        let (loaded, kept, game) = decode(&encode(bests, settings, &w)).unwrap();
+        assert!(loaded == bests && kept == settings && game.is_none());
         assert!(decode("broken").is_none());
     }
 
@@ -178,6 +200,11 @@ mod tests {
         assert_eq!(settings, Settings { vibrate: false, blast_level: 9, ..Settings::default() });
         let game = game.unwrap();
         assert_eq!((game.record_level, game.difficulty, game.record_difficulty), (8, 0, 0));
+        // Version 1.1.0 did not know the language.
+        let numbers = "6 1 1 1 9 1 2 3 4 5 2 7 7 7 7 7 7 8 8 8 8 8 8";
+        let (bests, settings, _) = decode(&format!("{HEADER}\n{numbers}\n")).unwrap();
+        assert_eq!(bests, Bests([[1, 2, 3, 4, 5, 6], [7; 6], [8; 6]]));
+        assert_eq!(settings, Settings { blast_level: 9, difficulty: 2, ..Settings::default() });
     }
 
     #[test]
