@@ -18,7 +18,7 @@ pub const TEXTS: Texts = Texts {
     on: "オン",
     off: "オフ",
     difficulties: ["かんたん", "ふつう", "むずかしい"],
-    difficulty_hint: "難しいほど速く落ち、次々に出てきます",
+    difficulty_hint: "難しいほど球が速く、上の余裕が減ります",
     blast_hint: "大爆発を起こす数字",
     record_hint: "今回の記録先：{difficulty}・大爆発 {blast}",
     resume: "つづける",

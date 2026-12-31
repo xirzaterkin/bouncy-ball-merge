@@ -2,6 +2,19 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.4.0
+
+- Balls above the dashed line no longer merge; they have to be launched first. Before, waiting balls also merged on their own.
+- Normal and Hard are clearly harder. The speed and room of Easy stay the same:
+
+  | Difficulty | Gravity on the balls | Time between new balls | Height above the line |
+  | --- | --- | --- | --- |
+  | Easy | 1x | 3 seconds, at least 1.2 | 105 |
+  | Normal | 1.6x (was 1.5x) | 2.1 seconds, at least 0.84 (was 2.4 and 0.96) | shrinks from 90 to 72 |
+  | Hard | 2.4x (was 2x) | 1.35 seconds, at least 0.54 (was 1.8 and 0.72) | shrinks from 75 to 52 |
+
+- Best scores and the unfinished game from before are kept.
+
 ## 1.3.0
 
 - Three skins for the balls: planets, fruit and faces. The look from before is called "Classic" and is still the default. Switch at any time with "Skins" in the pause menu.

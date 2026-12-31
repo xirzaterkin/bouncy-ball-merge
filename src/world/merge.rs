@@ -45,39 +45,26 @@ impl Burst {
 }
 
 impl World {
-    /// Merges pairs of touching equal balls, given by their indexes.
+    /// Merges pairs of touching equal balls, given by their indexes. Waiting balls never merge.
     /// A ball takes part in one merge per step at most.
     pub(super) fn merge(&mut self, pairs: &[(usize, usize)]) {
-        let held = self.aim.map(|a| a.ball);
         let mut used = vec![false; self.balls.len()];
         let mut merged = Vec::new();
-        let mut held_merged = None;
         for &(i, j) in pairs {
-            let holding = held == Some(i) || held == Some(j);
-            // A passing ball must not take away the ball the player is aiming with.
-            let steals_held_ball = holding && self.balls[i].waiting != self.balls[j].waiting;
-            if used[i] || used[j] || steals_held_ball {
-                continue;
+            if !used[i] && !used[j] {
+                used[i] = true;
+                used[j] = true;
+                merged.push(Body::merged(&self.balls[i], &self.balls[j]));
             }
-            used[i] = true;
-            used[j] = true;
-            if holding {
-                held_merged = Some(merged.len());
-            }
-            merged.push(Body::merged(&self.balls[i], &self.balls[j]));
         }
         if merged.is_empty() {
             return;
         }
 
         // Used balls go away and new ones are added at the end, so the indexes change.
-        // Keep aiming at the same ball, or at the new one if the held ball merged.
-        let kept = used.iter().filter(|u| !**u).count();
+        // Keep aiming at the same ball. It is a waiting one, so it has not merged.
         if let Some(aim) = &mut self.aim {
-            aim.ball = match held_merged {
-                Some(k) => kept + k,
-                None => used[..aim.ball].iter().filter(|u| !**u).count(),
-            };
+            aim.ball = used[..aim.ball].iter().filter(|u| !**u).count();
         }
         let mut used = used.into_iter();
         self.balls.retain(|_| !used.next().unwrap());
@@ -91,10 +78,9 @@ impl World {
     /// The new ball swells up and pushes the balls around it away.
     fn push_neighbors(&mut self, new: &Body) {
         let center = new.center();
-        let full_size = if new.waiting { WAITING_SIZE } else { 1.0 };
-        for ball in self.balls.iter_mut().filter(|b| b.waiting == new.waiting) {
+        for ball in self.balls.iter_mut().filter(|b| !b.waiting) {
             let away = ball.center() - center;
-            let gap = away.length() - radius(new.level) * full_size - ball.radius();
+            let gap = away.length() - radius(new.level) - ball.radius();
             let strength = (1.0 - gap / MERGE_PUSH_RANGE).clamp(0.0, 1.0);
             ball.push(away.normalize_or_zero() * strength * MERGE_PUSH_SPEED);
         }

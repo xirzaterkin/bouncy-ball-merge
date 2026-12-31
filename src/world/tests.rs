@@ -186,28 +186,79 @@ fn chain_merges_pause_and_score_combo() {
 }
 
 #[test]
-fn aim_follows_the_held_ball_through_merges() {
+fn aim_stays_on_the_held_ball_when_others_merge() {
     let mut w = quiet();
-    for (x, level) in [(80.0, 1), (140.0, 1), (300.0, 3), (420.0, 2)] {
-        put_waiting(&mut w, x, level);
-    }
+    put(&mut w, vec2(200.0, 700.0), Vec2::ZERO, 1);
+    put(&mut w, vec2(230.0, 700.0), Vec2::ZERO, 1);
+    put_waiting(&mut w, 300.0, 3);
     w.pointer(Pointer::Press(vec2(300.0, LINE - 40.0)));
     w.merge(&[(0, 1)]);
-    assert_eq!(w.balls[w.aim.unwrap().ball].level, 3);
-    w.pointer(Pointer::Press(vec2(420.0, LINE - 40.0)));
-    let held = w.aim.unwrap().ball;
-    w.merge(&[(held.min(2), held.max(2))]);
     assert_eq!(w.balls[w.aim.unwrap().ball].level, 3);
 }
 
 #[test]
-fn flying_ball_merges_with_equal_waiting_ball() {
+fn nothing_merges_above_the_line() {
+    // Waiting balls that touch.
+    let mut w = quiet();
+    put_waiting(&mut w, 200.0, 2);
+    put_waiting(&mut w, 240.0, 2);
+    // A launched ball that flies through a waiting one and comes back down.
+    put_waiting(&mut w, 400.0, 1);
+    put(&mut w, vec2(400.0, 500.0), vec2(0.0, -1100.0), 1);
+    let mut highest = f32::MAX;
+    for _ in 0..(3.0 / STEP) as usize {
+        w.tick();
+        highest = highest.min(w.balls[3].center().y);
+    }
+    assert!(highest < LINE - 20.0, "it did not reach the waiting ball: {highest}");
+    assert_eq!((levels(&w), w.score), (vec![1, 1, 2, 2], 0));
+    // Two launched balls that meet above the line.
+    let mut w = quiet();
+    put(&mut w, vec2(240.0, 90.0), vec2(100.0, 0.0), 0);
+    put(&mut w, vec2(300.0, 90.0), vec2(-100.0, 0.0), 0);
+    play(&mut w, 0.1);
+    assert_eq!(w.balls.len(), 2);
+    // Once launched, balls merge below the line as always.
     let mut w = quiet();
     put_waiting(&mut w, 270.0, 2);
-    put(&mut w, vec2(270.0, 500.0), vec2(0.0, -1000.0), 2);
-    play(&mut w, 1.5);
+    put(&mut w, vec2(270.0, BOTTOM - radius(2)), Vec2::ZERO, 2);
+    drag(&mut w, vec2(270.0, LINE - 30.0), vec2(0.0, -100.0));
+    play(&mut w, 2.0);
     assert_eq!(levels(&w), [3]);
-    assert!(!w.balls[0].waiting);
+}
+
+/// The line is higher in harder games, rises during a game, and does not throw balls around.
+#[test]
+fn line_rises_with_difficulty_and_time() {
+    let mut last = f32::MAX;
+    for difficulty in 0..DIFFICULTIES.len() {
+        let mut w = quiet();
+        w.set_difficulty(difficulty);
+        let [start, end] = DIFFICULTIES[difficulty].line;
+        assert_eq!(w.line, start);
+        assert!(start < last && end <= start);
+        last = start;
+        w.spawn_gap = SPAWN_MIN;
+        play(&mut w, 3.0);
+        assert!((w.line - end).abs() < 0.01);
+        // The biggest new ball must fit, or it would be lost without any mistake.
+        assert!(end - radius(START_LEVELS - 1) * WAITING_SIZE > TOP + 15.0);
+    }
+    // Made harder with waiting balls: they are lifted gently and end above the line.
+    let mut w = quiet();
+    for (i, x) in [80.0, 160.0, 240.0, 320.0, 400.0].into_iter().enumerate() {
+        put_waiting(&mut w, x, i as u32 % 4);
+    }
+    play(&mut w, 1.0);
+    w.set_difficulty(2);
+    assert!(w.line > LINE - 2.0);
+    let mut fastest = 0.0f32;
+    for _ in 0..(3.0 / STEP) as usize {
+        w.tick();
+        fastest = w.balls.iter().map(|b| b.velocity().length()).fold(fastest, f32::max);
+    }
+    assert!(fastest < 150.0, "thrown around: {fastest}");
+    assert!(w.loss.is_none() && w.balls.iter().all(|b| b.bounds().1.y < w.line + 1.5));
 }
 
 #[test]
@@ -217,9 +268,10 @@ fn loses_only_after_staying_over() {
     put(&mut w, vec2(270.0, 600.0), vec2(0.0, -1300.0), 2);
     play(&mut w, 6.0);
     assert_eq!(w.loss, None);
-    // A pile that stays over the line is not.
+    // A pile that stays over the line is not. Different numbers, so that nothing merges.
     let mut w = quiet();
-    for (i, level) in [9, 8, 9, 8, 7, 8, 7].into_iter().enumerate() {
+    w.set_blast_level(BLAST_OFF);
+    for (i, level) in [11, 10, 9, 8, 7].into_iter().enumerate() {
         put(&mut w, vec2(150.0 + 220.0 * (i % 2) as f32, 400.0), Vec2::ZERO, level);
         play(&mut w, 1.0);
     }
@@ -599,4 +651,50 @@ fn random_player_game_2() {
 #[test]
 fn random_player_game_3() {
     random_player_game(3);
+}
+
+/// How long a quick but simple player lasts: one ball every `pace` seconds, straight down onto an
+/// equal ball if there is one, otherwise into the lowest place.
+fn simple_player_time(difficulty: usize, seed: u64, pace: f32) -> (f32, u64) {
+    let mut w = World::new(seed * 104729);
+    w.set_difficulty(difficulty);
+    let mut t = 0.0;
+    while w.loss.is_none() && t < 240.0 {
+        let next = w.balls.iter().filter(|b| b.waiting).max_by(|a, b| a.center().x.total_cmp(&b.center().x));
+        if let Some((from, level)) = next.map(|b| (b.center(), b.level)) {
+            let target = w
+                .balls
+                .iter()
+                .filter(|b| !b.waiting && b.level == level)
+                .map(Body::center)
+                .min_by(|a, b| a.y.total_cmp(&b.y))
+                .unwrap_or(vec2(270.0, 700.0));
+            let way = target - from;
+            // Aim a little above the target, because the ball falls on its way.
+            let by = -(way + vec2(0.0, -way.x.abs() * 0.3)).normalize_or_zero() * DRAG_MAX * 0.7;
+            drag(&mut w, from, by);
+        }
+        play(&mut w, pace);
+        t += pace;
+    }
+    (t, w.score)
+}
+
+/// Harder means that the same player loses sooner, and so does somebody who does nothing.
+#[test]
+fn harder_games_end_sooner() {
+    let mut last = (f32::MAX, f32::MAX);
+    for difficulty in 0..DIFFICULTIES.len() {
+        let (played, score) = simple_player_time(difficulty, 1, 1.4);
+        let mut w = World::new(77);
+        w.set_difficulty(difficulty);
+        let mut idle = 0.0;
+        while w.loss.is_none() && idle < 400.0 {
+            play(&mut w, 1.0);
+            idle += 1.0;
+        }
+        println!("difficulty {difficulty}: player {played:.0} s, score {score}; doing nothing {idle} s");
+        assert!(played < last.0 * 0.8 && idle < last.1 * 0.8);
+        last = (played, idle);
+    }
 }

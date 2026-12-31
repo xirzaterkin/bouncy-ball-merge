@@ -60,8 +60,11 @@ pub const WOBBLE_DAMPING: f32 = 0.012;
 
 // ---- New balls ----
 
-/// Height of the dashed line. New balls wait above it; the pile below must stay under it.
+/// Height of the dashed line in the easiest difficulty. New balls wait above it, where nothing
+/// merges; the pile below must stay under it. Smaller numbers are higher up.
 pub const LINE: f32 = 145.0;
+/// Speed at which the line moves to its place when that changes.
+pub const LINE_SPEED: f32 = 25.0;
 /// Waiting balls are drawn and simulated at this part of their normal size.
 pub const WAITING_SIZE: f32 = 0.65;
 /// After launch, a ball grows back to normal size in this time.
@@ -84,15 +87,18 @@ pub struct Difficulty {
     pub gravity: f32,
     /// The time between new balls is multiplied by this. Smaller means that they come sooner.
     pub spawn_time: f32,
+    /// Height of the dashed line at the start, and when new balls come at full speed.
+    /// The higher the line, the less room there is for waiting balls.
+    pub line: [f32; 2],
 }
 
 /// Choices in the settings, from easy to hard. The rest of the code uses the index in this list.
 /// The save file stores best scores for each one, so changing the length of this list
 /// also means changing `save.rs`.
 pub const DIFFICULTIES: [Difficulty; 3] = [
-    Difficulty { gravity: 1.0, spawn_time: 1.0 },
-    Difficulty { gravity: 1.5, spawn_time: 0.8 },
-    Difficulty { gravity: 2.0, spawn_time: 0.6 },
+    Difficulty { gravity: 1.0, spawn_time: 1.0, line: [LINE, LINE] },
+    Difficulty { gravity: 1.6, spawn_time: 0.7, line: [130.0, 112.0] },
+    Difficulty { gravity: 2.4, spawn_time: 0.45, line: [115.0, 92.0] },
 ];
 
 // ---- Launching ----

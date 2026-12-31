@@ -26,7 +26,7 @@ pub fn draw_container_and_balls(view: &View, font: &Font, skin: &LoadedSkin, wor
     }
 
     let (pile_danger, top_danger) = world.danger();
-    draw_dashed_line(view, warning_color(pile_danger, DASHED_LINE));
+    draw_dashed_line(view, world.line, warning_color(pile_danger, DASHED_LINE));
 
     // Waiting balls go on top of launched ones.
     let held = world.aim.map(|a| a.ball);
@@ -55,10 +55,10 @@ fn warning_color(danger: f32, normal: Color) -> Color {
     }
 }
 
-fn draw_dashed_line(view: &View, color: Color) {
+fn draw_dashed_line(view: &View, y: f32, color: Color) {
     let mut x = LEFT + 6.0;
     while x < RIGHT - 10.0 {
-        view.line(vec2(x, LINE), vec2(x + 12.0, LINE), 3.0, color);
+        view.line(vec2(x, y), vec2(x + 12.0, y), 3.0, color);
         x += 24.0;
     }
 }

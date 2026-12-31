@@ -62,6 +62,8 @@ pub struct World {
     pub combo_age: f32,
     pub combo_at: Vec2,
     pub loss: Option<Loss>,
+    /// Current height of the dashed line. It moves slowly, so that it does not throw balls around.
+    pub line: f32,
     /// A ball that reaches this level sets off the big blast. BLAST_OFF means never.
     pub blast_level: u32,
     /// The blast setting this game's score counts for: the lowest one used so far,
@@ -92,6 +94,7 @@ impl World {
             combo_age: f32::MAX,
             combo_at: Vec2::ZERO,
             loss: None,
+            line: LINE,
             blast_level: TOP_LEVEL,
             record_level: TOP_LEVEL,
             difficulty: 0,
@@ -121,12 +124,33 @@ impl World {
         }
     }
 
-    /// Works at once, also in the middle of a game.
+    /// Works at once, also in the middle of a game. Only the dashed line takes a moment to move.
     pub fn set_difficulty(&mut self, difficulty: usize) {
         self.difficulty = difficulty;
+        self.place_line();
         // Without any points yet, it is as if the game had started with this setting.
         self.record_difficulty =
             if self.score == 0 { difficulty } else { self.record_difficulty.min(difficulty) };
+    }
+
+    /// Where the dashed line should be. It rises together with the speed of the new balls.
+    fn line_target(&self) -> f32 {
+        let [start, end] = DIFFICULTIES[self.difficulty].line;
+        let progress = (SPAWN_START - self.spawn_gap) / (SPAWN_START - SPAWN_MIN);
+        start + (end - start) * progress
+    }
+
+    /// Puts the line in its place at once if no waiting ball is in the way. Otherwise it starts
+    /// just below the balls and moves up from there.
+    pub fn place_line(&mut self) {
+        let waiting = self.balls.iter().filter(|b| b.waiting);
+        let lowest = waiting.map(|b| b.bounds().1.y).fold(self.line_target(), f32::max);
+        self.line = lowest.min(LINE);
+    }
+
+    fn move_line(&mut self) {
+        let way = LINE_SPEED * STEP;
+        self.line += (self.line_target() - self.line).clamp(-way, way);
     }
 
     /// Hands over everything that happened since the last call.
@@ -141,6 +165,7 @@ impl World {
         self.update_finale();
         // The blast hides the balls, so meanwhile nothing new appears and nobody loses.
         if self.finale.is_none() {
+            self.move_line();
             self.update_spawning();
             self.check_loss();
         }
@@ -172,8 +197,9 @@ impl World {
     }
 
     fn check_loss(&mut self) {
+        let line = self.line;
         for ball in &mut self.balls {
-            ball.over = if is_over_limit(ball) { ball.over + STEP } else { 0.0 };
+            ball.over = if is_over_limit(ball, line) { ball.over + STEP } else { 0.0 };
             if ball.over >= OVER_TIME {
                 self.aim = None;
                 self.loss = Some(if ball.waiting { Loss::PushedOut } else { Loss::PiledUp });
@@ -202,11 +228,11 @@ impl World {
 
 /// Waiting balls must keep their center inside the container. The top of all other
 /// balls must stay below the dashed line.
-fn is_over_limit(ball: &Body) -> bool {
+fn is_over_limit(ball: &Body, line: f32) -> bool {
     if ball.waiting {
         ball.center().y < TOP
     } else {
-        ball.bounds().0.y < LINE
+        ball.bounds().0.y < line
     }
 }
 

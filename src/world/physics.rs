@@ -18,8 +18,8 @@ fn wall(normal: Vec2, offset: f32) -> Wall {
 
 /// Waiting balls stay between the sides and above the dashed line. There is no wall
 /// at the top: with too many balls, some are pushed out.
-fn waiting_walls() -> [Wall; 3] {
-    [wall(vec2(1.0, 0.0), LEFT), wall(vec2(-1.0, 0.0), -RIGHT), wall(vec2(0.0, -1.0), -LINE)]
+fn waiting_walls(line: f32) -> [Wall; 3] {
+    [wall(vec2(1.0, 0.0), LEFT), wall(vec2(-1.0, 0.0), -RIGHT), wall(vec2(0.0, -1.0), -line)]
 }
 
 /// Launched balls use the whole container, with its two slanted corners.
@@ -51,7 +51,7 @@ impl World {
     /// Moves the balls, corrects their positions a few times (shape, other balls, walls),
     /// works out the new speeds, then merges equal balls that touched.
     pub(super) fn physics_step(&mut self) {
-        let (container, waiting_area) = (container_walls(), waiting_walls());
+        let (container, waiting_area) = (container_walls(), waiting_walls(self.line));
         let gravity = GRAVITY * DIFFICULTIES[self.difficulty].gravity;
         let mut pairs = Vec::new();
         for ball in &mut self.balls {
@@ -99,18 +99,14 @@ impl World {
                 if a_min.cmpgt(b_max + ROOM).any() || b_min.cmpgt(a_max + ROOM).any() {
                     continue;
                 }
-                let touching = if a.waiting == b.waiting {
-                    collide(a, b)
-                } else {
-                    // Launched balls fly past waiting ones, but equal numbers still merge.
-                    first_round
-                        && a.level == b.level
-                        && a.center().distance(b.center()) < 0.85 * (a.radius() + b.radius())
-                };
-                if !touching {
+                // Launched balls fly past waiting ones.
+                if a.waiting != b.waiting || !collide(a, b) {
                     continue;
                 }
-                let can_merge = a.level == b.level
+                // Nothing merges above the dashed line.
+                let below_line = !a.waiting && a.center().y.min(b.center().y) > self.line;
+                let can_merge = below_line
+                    && a.level == b.level
                     && a.level < self.blast_level.min(MAX_LEVEL)
                     && a.cooldown + b.cooldown == 0.0;
                 if can_merge {

@@ -18,7 +18,7 @@ pub const TEXTS: Texts = Texts {
     on: "开",
     off: "关",
     difficulties: ["简单", "普通", "困难"],
-    difficulty_hint: "难度越高，球落得越快、来得越勤",
+    difficulty_hint: "难度越高，球越快，上方位置越少",
     blast_hint: "合成到多少就大爆炸",
     record_hint: "本局成绩记在“{difficulty}，大爆炸 {blast}”",
     resume: "继续",

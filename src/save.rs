@@ -152,6 +152,7 @@ fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
         if header == OLD_HEADER {
             world.balls.iter_mut().for_each(Body::fit_old_waiting_area);
         }
+        world.place_line();
     }
     Some((bests, settings, world))
 }

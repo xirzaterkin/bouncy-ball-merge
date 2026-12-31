@@ -18,7 +18,7 @@ pub const TEXTS: Texts = Texts {
     on: "켬",
     off: "끔",
     difficulties: ["쉬움", "보통", "어려움"],
-    difficulty_hint: "어려울수록 공이 더 빨리 떨어지고 자주 나와요",
+    difficulty_hint: "어려울수록 공이 빨라지고 위쪽 공간이 줄어요",
     blast_hint: "대폭발이 일어나는 숫자",
     record_hint: "이번 기록: {difficulty}, 대폭발 {blast}",
     resume: "계속하기",

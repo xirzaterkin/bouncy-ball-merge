@@ -18,7 +18,7 @@ pub const TEXTS: Texts = Texts {
     on: "on",
     off: "off",
     difficulties: ["Easy", "Normal", "Hard"],
-    difficulty_hint: "Harder: balls fall faster and come sooner",
+    difficulty_hint: "Harder: faster balls, less room at the top",
     blast_hint: "Number that sets off the big blast",
     record_hint: "This game counts for: {difficulty}, blast {blast}",
     resume: "Resume",

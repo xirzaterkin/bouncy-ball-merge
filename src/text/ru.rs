@@ -18,7 +18,7 @@ pub const TEXTS: Texts = Texts {
     on: "вкл",
     off: "выкл",
     difficulties: ["Легко", "Обычно", "Сложно"],
-    difficulty_hint: "Сложнее: шары падают быстрее и чаще",
+    difficulty_hint: "Сложнее: шары быстрее, места сверху меньше",
     blast_hint: "Число, при котором будет большой взрыв",
     record_hint: "Результат идёт в зачёт: {difficulty}, взрыв {blast}",
     resume: "Продолжить",

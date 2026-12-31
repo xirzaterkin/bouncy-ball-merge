@@ -4,7 +4,7 @@
 
 **Pull. Flick. Pop!** Squishy number balls bump, squish and merge all the way from 1 to 2048, then burst into a screen full of jelly and confetti.
 
-Waiting in line, riding the train, waiting for food: there is always a spare minute, so flick a few balls. No internet, no ads. Stop whenever you like and carry on where you left off.
+Waiting in line, riding the train, waiting for food: there is always a spare minute, so flick a few balls. No internet, no ads. Stop whenever you like and carry on where you left off. With four skins, three difficulties and nine languages.
 
 <p>
   <img src="docs/images/aim.png" width="24%" alt="Holding a ball and pulling back; the dots show where it will fly">
@@ -13,17 +13,14 @@ Waiting in line, riding the train, waiting for food: there is always a spare min
   <img src="docs/images/blast.png" width="24%" alt="2048 bursts and scores 20480">
 </p>
 
-## How to play
+## Four skins, switch any time
 
-- Soft numbered balls keep appearing at the top. Hold one, pull back like a slingshot and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
-- When two balls with the same number touch, they merge into a bigger one with twice the number.
-- Merge again quickly to build a combo. The longer the chain, the more points you get, the bigger the smoke, the higher the notes and the stronger the buzz.
-- A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
-- The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen. There are no levels and no energy bars: your only rival is your own best score.
+- **Planets:** merge your way from Ceres up to the sun.
+- **Fruit:** from a blueberry up to a watermelon.
+- **Faces:** every number has its own face, and it gets squashed along with the ball.
+- **Classic:** clean, plain colors.
 
-## Skins
-
-Tired of plain colors? Merge planets from Ceres up to the sun, fruit from a blueberry up to a watermelon, or little faces that get squashed along with the ball. Switch in the pause menu whenever you like.
+One tap in the pause menu changes the look at once, even in the middle of a game.
 
 <p>
   <img src="docs/images/skin-planets.png" width="24%" alt="Planets">
@@ -31,10 +28,34 @@ Tired of plain colors? Merge planets from Ceres up to the sun, fruit from a blue
   <img src="docs/images/skin-faces.png" width="24%" alt="Faces">
 </p>
 
+## Three difficulties, from relaxed to frantic
+
+In harder games, balls fall faster and come sooner, and the dashed line is higher up, so fewer balls can wait at the top. In Normal and Hard, the line keeps creeping up as you play.
+
+| Difficulty | New balls | Room at the top | Good for |
+| --- | --- | --- | --- |
+| Easy | Every 3 seconds, speeding up to 1.2 | The most, and it stays that way | Waiting for the train |
+| Normal | Every 2.1 seconds, speeding up to 0.84 | Less, and slowly shrinking | Going for a high score |
+| Hard | Every 1.35 seconds, speeding up to 0.54 | About one row | Testing how fast you are |
+
+<p>
+  <img src="docs/images/difficulty-easy.png" width="24%" alt="Easy: the line is low and there is plenty of room at the top">
+  <img src="docs/images/difficulty-hard.png" width="24%" alt="Hard: the line is high and only one row of balls fits above it">
+</p>
+
+Each difficulty keeps its own best scores. Switch in the pause menu whenever you like.
+
+## How to play
+
+- Soft numbered balls keep appearing at the top. Hold one, pull back like a slingshot and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
+- When two balls with the same number touch below the dashed line, they merge into a bigger one with twice the number. Above the line nothing merges, so shoot the balls down before too many pile up.
+- Merge again quickly to build a combo. The longer the chain, the more points you get, the bigger the smoke, the higher the notes and the stronger the buzz.
+- A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
+- The game ends when the pile rises above the dashed line, or when the balls at the top get pushed off the screen. There are no levels and no energy bars: your only rival is your own best score.
+
 ## Features
 
 - Nine languages: Chinese, English, Japanese, Korean, Spanish, French, German, Portuguese and Russian. The game follows your phone, or you can choose one in the pause menu.
-- Three difficulties: Easy to unwind, Hard to keep your hands full, with balls that fall faster and come sooner. Each one keeps its own best scores.
 - No internet, no ads and no data collection. The Android version asks for one permission only: vibration.
 - Your game is saved automatically whenever you leave.
 - Every number has its own merge sound. Sound, music and vibration can each be turned off.
