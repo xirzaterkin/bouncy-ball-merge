@@ -52,11 +52,12 @@ impl World {
     /// works out the new speeds, then merges equal balls that touched.
     pub(super) fn physics_step(&mut self) {
         let (container, waiting_area) = (container_walls(), waiting_walls());
+        let gravity = GRAVITY * DIFFICULTIES[self.difficulty].gravity;
         let mut pairs = Vec::new();
         for ball in &mut self.balls {
             ball.cooldown = (ball.cooldown - STEP).max(0.0);
             ball.quiet = (ball.quiet - STEP).max(0.0);
-            ball.predict();
+            ball.predict(gravity);
         }
         // Speeds before anything is corrected tell how hard the balls hit.
         let speeds: Vec<Vec2> = self.balls.iter().map(Body::velocity).collect();

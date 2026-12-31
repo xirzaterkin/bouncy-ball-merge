@@ -23,6 +23,7 @@ Waiting in line, riding the train, waiting for food: there is always a spare min
 
 ## Features
 
+- Three difficulties: Easy to unwind, Hard to keep your hands full, with balls that fall faster and come sooner. Each one keeps its own best scores.
 - No internet, no ads and no data collection. The Android version asks for one permission only: vibration.
 - Your game is saved automatically whenever you leave.
 - Every number has its own merge sound. Sound, music and vibration can each be turned off.
@@ -57,6 +58,7 @@ The most important idea: **the rules know nothing about pictures or sound**. The
 
 - [Architecture](docs/architecture.en.md): what each file does, and why the balls are soft
 - [Game design](docs/design.en.md): rules and numbers
+- [Changelog](CHANGELOG.en.md): what is new in each version
 - [Development guide](docs/development.en.md): building, testing, making the Android app, and where to change what
 
 ## License

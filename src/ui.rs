@@ -14,12 +14,20 @@ use macroquad::prelude::*;
 const MIDDLE: f32 = VIEW.x / 2.0;
 
 const PAUSE: Rect = Rect::new(440.0, -62.0, 70.0, 70.0);
-const SOUND: Rect = Rect::new(92.0, 372.0, 112.0, 50.0);
-const MUSIC: Rect = Rect::new(214.0, 372.0, 112.0, 50.0);
-const VIBRATE: Rect = Rect::new(336.0, 372.0, 112.0, 50.0);
+const SOUND: Rect = Rect::new(92.0, 282.0, 112.0, 50.0);
+const MUSIC: Rect = Rect::new(214.0, 282.0, 112.0, 50.0);
+const VIBRATE: Rect = Rect::new(336.0, 282.0, 112.0, 50.0);
 const RESUME: Rect = Rect::new(150.0, 535.0, 240.0, 70.0);
 const RESTART: Rect = Rect::new(150.0, 620.0, 240.0, 70.0);
 const DEMO: Rect = Rect::new(150.0, 705.0, 240.0, 54.0);
+
+/// The names of DIFFICULTIES, in the same order.
+const DIFFICULTY_NAMES: [&str; DIFFICULTIES.len()] = ["简单", "普通", "困难"];
+
+/// The row of buttons for the difficulty; `i` is the index in DIFFICULTIES.
+fn difficulty_rect(i: usize) -> Rect {
+    Rect::new(92.0 + 122.0 * i as f32, 375.0, 112.0, 50.0)
+}
 
 /// The row of buttons for the blast setting; `i` is the index in BLAST_LEVELS.
 fn blast_rect(i: usize) -> Rect {
@@ -41,6 +49,9 @@ fn buttons(game: &Game) -> Vec<(Button, Rect)> {
             (Button::Restart, RESTART),
             (Button::Demo, DEMO),
         ];
+        for i in 0..DIFFICULTIES.len() {
+            buttons.push((Button::Difficulty(i), difficulty_rect(i)));
+        }
         for (i, &level) in BLAST_LEVELS.iter().enumerate() {
             buttons.push((Button::Blast(level), blast_rect(i)));
         }
@@ -61,10 +72,10 @@ pub fn draw(view: &View, font: &Font, game: &Game) {
     }
     draw_scores(view, font, game);
     if game.is_over() {
-        draw_panel(view, 450.0);
+        draw_panel(view, 270.0, 450.0);
         draw_game_over(view, font, game);
     } else if game.paused {
-        draw_panel(view, 510.0);
+        draw_panel(view, 185.0, 595.0);
         draw_pause_menu(view, font, game);
     } else {
         draw_pause_button(view);
@@ -87,9 +98,9 @@ fn draw_pause_button(view: &View) {
 }
 
 /// Darkens the game and draws the empty panel.
-fn draw_panel(view: &View, height: f32) {
+fn draw_panel(view: &View, top: f32, height: f32) {
     view.cover_screen(Color::new(0.0, 0.0, 0.0, 0.55));
-    view.rect(Rect::new(80.0, 270.0, 380.0, height), PANEL);
+    view.rect(Rect::new(80.0, top, 380.0, height), PANEL);
 }
 
 fn draw_game_over(view: &View, font: &Font, game: &Game) {
@@ -109,7 +120,7 @@ fn draw_game_over(view: &View, font: &Font, game: &Game) {
 }
 
 fn draw_pause_menu(view: &View, font: &Font, game: &Game) {
-    view.text(font, "暂停", vec2(MIDDLE, 322.0), 50.0, WHITE);
+    view.text(font, "暂停", vec2(MIDDLE, 235.0), 50.0, WHITE);
     let settings = &game.settings;
     for (rect, name, on) in [
         (SOUND, "声音", settings.sound),
@@ -123,22 +134,31 @@ fn draw_pause_menu(view: &View, font: &Font, game: &Game) {
 
     // After a change in the middle of a game, tell the player where the score will count.
     let world = &game.world;
-    let hint = if world.record_level == world.blast_level {
-        "合成到多少就大爆炸".to_owned()
+    let hint = if (world.record_level, world.record_difficulty) == (world.blast_level, world.difficulty) {
+        "难度越高，球落得越快、来得越勤".to_owned()
     } else {
-        format!("本局成绩记在 {} 这档", blast_name(world.record_level))
+        let (name, blast) = (DIFFICULTY_NAMES[world.record_difficulty], blast_name(world.record_level));
+        format!("本局成绩记在“{name}，大爆炸 {blast}”")
     };
-    view.text(font, &hint, vec2(MIDDLE, 445.0), 22.0, MUTED);
+    view.text(font, &hint, vec2(MIDDLE, 355.0), 22.0, MUTED);
+    for (i, name) in DIFFICULTY_NAMES.iter().enumerate() {
+        draw_choice(view, font, difficulty_rect(i), name, i == settings.difficulty);
+    }
+
+    view.text(font, "合成到多少就大爆炸", vec2(MIDDLE, 447.0), 22.0, MUTED);
     for (i, &level) in BLAST_LEVELS.iter().enumerate() {
-        let chosen = level == settings.blast_level;
-        view.rect(blast_rect(i), if chosen { ORANGE } else { GREY });
-        let color = if chosen { WHITE } else { MUTED };
-        view.text(font, &blast_name(level), blast_rect(i).center(), 22.0, color);
+        draw_choice(view, font, blast_rect(i), &blast_name(level), level == settings.blast_level);
     }
 
     draw_button(view, font, RESUME, "继续", GREEN);
     draw_button(view, font, DEMO, "看爆炸效果", GREY);
     draw_button(view, font, RESTART, "重新开始", ORANGE);
+}
+
+/// One of several buttons in a row, where one is chosen.
+fn draw_choice(view: &View, font: &Font, rect: Rect, label: &str, chosen: bool) {
+    view.rect(rect, if chosen { ORANGE } else { GREY });
+    view.text(font, label, rect.center(), 22.0, if chosen { WHITE } else { MUTED });
 }
 
 fn draw_button(view: &View, font: &Font, rect: Rect, label: &str, color: Color) {

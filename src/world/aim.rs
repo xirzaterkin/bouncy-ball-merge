@@ -71,6 +71,7 @@ impl World {
         };
         let held = &self.balls[aim.ball];
         let mut ghost = World::new(0);
+        ghost.difficulty = self.difficulty;
         ghost.balls.push(Body::waiting(held.center(), held.level));
         ghost.balls[0].launch(velocity);
         (0..DOTS)

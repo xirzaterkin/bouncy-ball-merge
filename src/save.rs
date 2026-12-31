@@ -2,7 +2,7 @@
 //!
 //! Players have files in this format. When you change it, old files must still load.
 
-use crate::config::{BLAST_LEVELS, TOP_LEVEL};
+use crate::config::{BLAST_LEVELS, DIFFICULTIES, TOP_LEVEL};
 use crate::world::{Body, World};
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -22,25 +22,28 @@ pub struct Settings {
     pub vibrate: bool,
     /// The level that sets off the big blast, one of BLAST_LEVELS.
     pub blast_level: u32,
+    /// Index in DIFFICULTIES.
+    pub difficulty: usize,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { sound: true, music: true, vibrate: true, blast_level: TOP_LEVEL }
+        Self { sound: true, music: true, vibrate: true, blast_level: TOP_LEVEL, difficulty: 0 }
     }
 }
 
-/// One best score for each blast setting, in the order of BLAST_LEVELS.
+/// One best score for each difficulty and blast setting, in the order of DIFFICULTIES
+/// and BLAST_LEVELS.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Bests([u64; BLAST_LEVELS.len()]);
+pub struct Bests([[u64; BLAST_LEVELS.len()]; DIFFICULTIES.len()]);
 
 impl Bests {
-    pub fn get(&self, blast_level: u32) -> u64 {
-        self.0[Self::index(blast_level)]
+    pub fn get(&self, difficulty: usize, blast_level: u32) -> u64 {
+        self.0[difficulty][Self::index(blast_level)]
     }
 
-    pub fn set(&mut self, blast_level: u32, score: u64) {
-        self.0[Self::index(blast_level)] = score;
+    pub fn set(&mut self, difficulty: usize, blast_level: u32, score: u64) {
+        self.0[difficulty][Self::index(blast_level)] = score;
     }
 
     fn index(blast_level: u32) -> usize {
@@ -78,15 +81,18 @@ fn path() -> Option<PathBuf> {
     Some(PathBuf::from(dir).join("softball-save.txt"))
 }
 
-/// Second line: best score for 2048, sound, vibration, music, blast setting, then the other
-/// best scores. The order looks odd because new values were only ever added at the end.
+/// Second line: best score for 2048, sound, vibration, music, blast setting, the other best
+/// scores of the easiest difficulty, difficulty, then all best scores of the harder ones.
+/// The order looks odd because new values were only ever added at the end.
 /// After that comes the unfinished game; a lost game is left out.
 fn encode(bests: Bests, settings: Settings, world: &World) -> String {
-    let Settings { sound, vibrate, music, blast_level } = settings;
-    let [off, b128, b256, b512, b1024, b2048] = bests.0;
+    let Settings { sound, vibrate, music, blast_level, difficulty } = settings;
+    let [off, b128, b256, b512, b1024, b2048] = bests.0[0];
+    let harder: String = bests.0[1..].iter().flatten().map(|best| format!(" {best}")).collect();
     let flags = format!("{} {} {}", sound as u8, vibrate as u8, music as u8);
     let game = if world.loss.is_none() { world.to_text() } else { String::new() };
-    format!("{HEADER}\n{b2048} {flags} {blast_level} {off} {b128} {b256} {b512} {b1024}\n{game}")
+    let easiest = format!("{off} {b128} {b256} {b512} {b1024}");
+    format!("{HEADER}\n{b2048} {flags} {blast_level} {easiest} {difficulty}{harder}\n{game}")
 }
 
 fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
@@ -97,20 +103,31 @@ fn decode(text: &str) -> Option<(Bests, Settings, Option<World>)> {
     let (values, game) = rest.split_once('\n')?;
     let mut values = values.split(' ');
     let mut bests = Bests::default();
-    bests.set(TOP_LEVEL, values.next()?.parse().ok()?);
+    bests.set(0, TOP_LEVEL, values.next()?.parse().ok()?);
     // Older files end earlier. Missing switches are on, a missing blast setting is 2048,
-    // and missing best scores are 0.
+    // a missing difficulty is the easiest, and missing best scores are 0.
     let mut switch = || values.next() != Some("0");
     let (sound, vibrate, music) = (switch(), switch(), switch());
     let blast_level = values.next().and_then(|v| v.parse().ok()).filter(|l| BLAST_LEVELS.contains(l));
-    let settings = Settings { sound, music, vibrate, blast_level: blast_level.unwrap_or(TOP_LEVEL) };
     for &level in &BLAST_LEVELS[..BLAST_LEVELS.len() - 1] {
-        bests.set(level, values.next().and_then(|v| v.parse().ok()).unwrap_or(0));
+        bests.set(0, level, values.next().and_then(|v| v.parse().ok()).unwrap_or(0));
     }
+    let difficulty = values.next().and_then(|v| v.parse().ok()).filter(|&d| d < DIFFICULTIES.len());
+    for best in bests.0[1..].iter_mut().flatten() {
+        *best = values.next().and_then(|v| v.parse().ok()).unwrap_or(0);
+    }
+    let settings = Settings {
+        sound,
+        music,
+        vibrate,
+        blast_level: blast_level.unwrap_or(TOP_LEVEL),
+        difficulty: difficulty.unwrap_or(0),
+    };
 
     let mut world = World::from_text(game);
     if let Some(world) = &mut world {
         world.blast_level = settings.blast_level;
+        world.difficulty = settings.difficulty;
         if header == OLD_HEADER {
             world.balls.iter_mut().for_each(Body::fit_old_waiting_area);
         }
@@ -126,12 +143,14 @@ mod tests {
     #[test]
     fn keeps_bests_and_settings_and_drops_lost_game() {
         let mut w = World::new(5);
+        w.set_difficulty(1);
         w.score = 33;
-        let settings = Settings { sound: false, vibrate: true, music: false, blast_level: 8 };
-        let bests = Bests([1, 2, 3, 4, 5, 6]);
+        let settings = Settings { sound: false, vibrate: true, music: false, blast_level: 8, difficulty: 2 };
+        let bests = Bests([[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [13, 14, 15, 16, 17, 18]]);
         let (loaded, kept, game) = decode(&encode(bests, settings, &w)).unwrap();
         let game = game.unwrap();
         assert_eq!((loaded, kept, game.score, game.blast_level), (bests, settings, 33, 8));
+        assert_eq!((game.difficulty, game.record_difficulty), (2, 1));
         w.loss = Some(Loss::PiledUp);
         let (loaded, _, game) = decode(&encode(bests, settings, &w)).unwrap();
         assert!(loaded == bests && game.is_none());
@@ -141,16 +160,24 @@ mod tests {
     #[test]
     fn reads_older_saves() {
         // The oldest files have no switches, later ones have three. In both, the first
-        // line of the game has one value less.
-        let game = World::new(5).to_text().replacen(&format!(" {TOP_LEVEL}\n"), "\n", 1);
+        // line of the game has two values less.
+        let game = World::new(5).to_text().replacen(&format!(" {TOP_LEVEL} 0\n"), "\n", 1);
         for (text, sound) in
             [(format!("{OLD_HEADER}\n77\n{game}"), true), (format!("{HEADER}\n77 0 1 1\n{game}"), false)]
         {
             let (bests, settings, game) = decode(&text).unwrap();
-            assert_eq!(bests, Bests([0, 0, 0, 0, 0, 77]));
+            assert_eq!(bests, Bests([[0, 0, 0, 0, 0, 77], [0; 6], [0; 6]]));
             assert_eq!(settings, Settings { sound, ..Settings::default() });
-            assert_eq!(game.unwrap().record_level, TOP_LEVEL);
+            let game = game.unwrap();
+            assert_eq!((game.record_level, game.record_difficulty), (TOP_LEVEL, 0));
         }
+        // Version 1.0.0 did not know the difficulty.
+        let game = World::new(5).to_text().replacen(" 11 0\n", " 8\n", 1);
+        let (bests, settings, game) = decode(&format!("{HEADER}\n6 1 0 1 9 1 2 3 4 5\n{game}")).unwrap();
+        assert_eq!(bests, Bests([[1, 2, 3, 4, 5, 6], [0; 6], [0; 6]]));
+        assert_eq!(settings, Settings { vibrate: false, blast_level: 9, ..Settings::default() });
+        let game = game.unwrap();
+        assert_eq!((game.record_level, game.difficulty, game.record_difficulty), (8, 0, 0));
     }
 
     #[test]
@@ -175,7 +202,7 @@ mod tests {
         for _ in 0..600 {
             played.update(1.0 / 60.0);
         }
-        let good = encode(Bests([1, 2, 3, 4, 5, 6]), Settings::default(), &played);
+        let good = encode(Bests([[1, 2, 3, 4, 5, 6]; 3]), Settings::default(), &played);
         let mut dice = 12345u32;
         let mut roll = |sides: usize| {
             dice = dice.wrapping_mul(1664525).wrapping_add(1013904223);

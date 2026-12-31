@@ -25,7 +25,7 @@ ANDROID_HOME=/安卓SDK的路径 KEYSTORE=/签名密钥的路径 KEYSTORE_PASS=�
 不写 `KEYSTORE` 时，会自动做一个测试密钥，打出来的包只适合自己试。
 
 - **签名密钥要一直用同一个，密钥和密码都绝不能公开。** 不要把密码写进代码或脚本。手机只允许同一密钥签名的新版覆盖旧版；换了密钥就得先卸载，存档也会丢。
-- 每次发布新版，把 `android/AndroidManifest.xml` 里的 `versionCode` 加 1，并改 `versionName`；`Cargo.toml` 里的 `version` 跟着改。
+- 每次发布新版，把 `android/AndroidManifest.xml` 里的 `versionCode` 加 1，并改 `versionName`；`Cargo.toml` 里的 `version` 跟着改。在 `CHANGELOG.md` 和 `CHANGELOG.en.md` 写上改了什么。
 - 不要改 `package="io.github.xirzaterkin.bouncyballmerge"`。手机靠它认出是同一个程序，改了就变成另一个程序，旧存档读不到。只有发布你自己改的版本时，才要换成你自己的名字。
 
 ## 想改某个东西，动哪个文件

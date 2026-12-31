@@ -25,7 +25,7 @@ ANDROID_HOME=/path/to/android/sdk KEYSTORE=/path/to/signing/key KEYSTORE_PASS=pa
 Without `KEYSTORE`, a test key is made automatically. An app signed with it is only good for trying things out yourself.
 
 - **Always use the same signing key, and never publish the key or its password.** Do not write the password into code or scripts. A phone only lets a new version replace the old one if both are signed with the same key. With another key, the old version must be uninstalled first, and the saved game is lost.
-- For each release, add 1 to `versionCode` in `android/AndroidManifest.xml` and change `versionName`, and also `version` in `Cargo.toml`.
+- For each release, add 1 to `versionCode` in `android/AndroidManifest.xml` and change `versionName`, and also `version` in `Cargo.toml`. Describe the changes in `CHANGELOG.md` and `CHANGELOG.en.md`.
 - Do not change `package="io.github.xirzaterkin.bouncyballmerge"`, unless you publish your own changed version: then use a name of your own. This is how the phone knows that it is the same app. With another name it is a different app that cannot read the old save file.
 
 ## What to change where

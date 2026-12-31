@@ -14,12 +14,26 @@ An offline game for commuting, queueing or any dull moment. There is no pressure
 
 ## How a game goes
 
-1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2, 4 or 8 (`START_LEVELS`). At first there is one every 3 seconds (`SPAWN_START`). Each one comes 1% sooner than the one before, down to one every 1.2 seconds (`SPAWN_MIN`).
+1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2, 4 or 8 (`START_LEVELS`). In the easiest difficulty, there is one every 3 seconds at first (`SPAWN_START`). Each one comes 1% sooner than the one before, down to one every 1.2 seconds (`SPAWN_MIN`).
 2. The player holds any of them, pulls back and lets go. The further the pull, the faster the ball. A pull of 220 gives full power (`DRAG_MAX`); one shorter than 15 is cancelled (`DRAG_MIN`).
 3. The ball falls into the container and pushes against the others. Equal numbers merge.
 4. The game is lost when one of these lasts for 2 seconds (`OVER_TIME`): the pile below is higher than the dashed line, or the center of a waiting ball has been pushed out of the top. Shortly before that, the ball and the line turn red.
 
 Lengths are in "world units". The whole picture is always 540 x 1040 units and is scaled to fit the screen, so the game feels the same on every phone.
+
+## Difficulty
+
+It is chosen in the pause menu and starts at the easiest. The numbers are in `DIFFICULTIES`:
+
+| Difficulty | Gravity | Time between new balls |
+| --- | --- | --- |
+| Easy | 1x | 3 seconds, at least 1.2 |
+| Normal | 1.5x | 2.4 seconds, at least 0.96 |
+| Hard | 2x | 1.8 seconds, at least 0.72 |
+
+- More gravity makes balls fall faster. The launch speed stays the same, so a shot upwards does not get as high; the dots shown while aiming take this into account.
+- A change works at once, without a restart.
+- Each difficulty has its own best scores. If it is changed during a game, the score counts for the easiest one used. As long as there are no points yet, it is as if the game had started with the new choice.
 
 ## Balls
 
@@ -41,7 +55,7 @@ When a ball reaches the chosen number, it charges up, blows up and disappears. T
 - The number can be 128, 256, 512, 1024, 2048 or off. It starts at 2048.
 - Bigger numbers get a longer show: 128 charges for 1 second, 2048 for 2 seconds (`FINALE_CHARGE`).
 - The blast hides the balls, so meanwhile no new balls come and nobody can lose.
-- Each choice has its own best score, because smaller numbers make it easier to keep playing. If the setting is changed during a game, the score counts for the smallest number used. "Off" is the hardest choice; after switching to any number, the score counts for that number.
+- In every difficulty, each choice has its own best score, because smaller numbers make it easier to keep playing. If the setting is changed during a game, the score counts for the smallest number used. "Off" is the hardest choice; after switching to any number, the score counts for that number.
 
 ## Effects and sound
 

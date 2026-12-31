@@ -181,14 +181,14 @@ impl Body {
     }
 
     /// Part 1 of a step: remember the positions, then move by speed and gravity.
-    pub fn predict(&mut self) {
+    pub fn predict(&mut self, gravity: f32) {
         // Launched balls grow to normal size; the extra weight fades.
         let target = if self.waiting { WAITING_SIZE } else { 1.0 };
         self.size = target.min(self.size + (1.0 - WAITING_SIZE) * STEP / GROW_TIME);
         self.thrust = (self.thrust - THRUST * STEP / THRUST_TIME).max(0.0);
         for p in &mut self.points {
             p.prev = p.pos;
-            p.vel.y += GRAVITY * STEP;
+            p.vel.y += gravity * STEP;
             p.pos += p.vel * STEP;
         }
     }

@@ -14,8 +14,13 @@ const MAX_BALLS: usize = 100;
 impl World {
     pub fn to_text(&self) -> String {
         let mut text = format!(
-            "{} {} {} {} {}\n",
-            self.score, self.spawn_in, self.spawn_gap, self.random_state, self.record_level
+            "{} {} {} {} {} {}\n",
+            self.score,
+            self.spawn_in,
+            self.spawn_gap,
+            self.random_state,
+            self.record_level,
+            self.record_difficulty
         );
         for ball in &self.balls {
             text += &ball.to_text();
@@ -28,7 +33,7 @@ impl World {
     pub fn from_text(text: &str) -> Option<Self> {
         let mut lines = text.lines();
         let head: Vec<&str> = lines.next()?.split(' ').collect();
-        let [score, spawn_in, spawn_gap, random_state, ref record_level @ ..] = head[..] else {
+        let [score, spawn_in, spawn_gap, random_state, ref records @ ..] = head[..] else {
             return None;
         };
         if text.lines().count() > 1 + MAX_BALLS {
@@ -37,8 +42,11 @@ impl World {
         let mut world = Self::new(0);
         world.random_state = random_state.parse().ok().filter(|&r| r != 0)?;
         world.score = score.parse().ok()?;
-        // Older files do not have this number. Back then the blast was always at 2048.
-        world.record_level = record_level.first().map_or(Some(TOP_LEVEL), |r| r.parse().ok())?;
+        // Older files do not have these numbers. Back then the blast was always at 2048,
+        // and there was only the easiest difficulty.
+        world.record_level = records.first().map_or(Some(TOP_LEVEL), |r| r.parse().ok())?;
+        let known = |d: &usize| *d < DIFFICULTIES.len();
+        world.record_difficulty = records.get(1).map_or(Some(0), |r| r.parse().ok().filter(known))?;
         world.spawn_in = spawn_in.parse().ok().filter(|t| (0.0..=SPAWN_START).contains(t))?;
         world.spawn_gap = spawn_gap.parse().ok().filter(|t| (SPAWN_MIN..=SPAWN_START).contains(t))?;
         world.balls = lines.map(Body::from_text).collect::<Option<_>>()?;

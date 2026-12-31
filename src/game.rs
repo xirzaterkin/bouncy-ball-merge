@@ -17,6 +17,8 @@ pub enum Button {
     Sound,
     Music,
     Vibrate,
+    /// Choose a difficulty, by its index in DIFFICULTIES.
+    Difficulty(usize),
     /// Choose the level that sets off the big blast.
     Blast(u32),
     /// Watch the blast without touching the real game.
@@ -67,9 +69,9 @@ impl Game {
         self.demo.as_ref().unwrap_or(&self.world)
     }
 
-    /// Best score for the blast setting this game counts for.
+    /// Best score for the difficulty and blast setting this game counts for.
     pub fn best(&self) -> u64 {
-        self.bests.get(self.world.record_level)
+        self.bests.get(self.world.record_difficulty, self.world.record_level)
     }
 
     pub fn press(&mut self, button: Button) {
@@ -88,6 +90,11 @@ impl Game {
             }
             Button::Vibrate => {
                 self.settings.vibrate = !self.settings.vibrate;
+                self.store();
+            }
+            Button::Difficulty(index) => {
+                self.settings.difficulty = index;
+                self.world.set_difficulty(index);
                 self.store();
             }
             Button::Blast(level) => {
@@ -132,7 +139,7 @@ impl Game {
             self.world.update(dt);
             self.feedback.play(&self.world.take_events(), dt, sound, vibrate);
             if self.world.score > self.best() {
-                self.bests.set(self.world.record_level, self.world.score);
+                self.bests.set(self.world.record_difficulty, self.world.record_level, self.world.score);
                 self.new_best = true;
             }
             if self.is_over() {
@@ -158,5 +165,6 @@ impl Game {
 fn new_world(settings: Settings) -> World {
     let mut world = World::new((date::now() * 1000.0) as u64);
     world.set_blast_level(settings.blast_level);
+    world.set_difficulty(settings.difficulty);
     world
 }

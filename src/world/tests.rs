@@ -119,6 +119,49 @@ fn spawns_speed_up_to_a_limit() {
     assert_eq!(w.spawn_gap, SPAWN_MIN);
 }
 
+/// Harder means that balls fall faster and come sooner. The first difficulty plays like version 1.0.0.
+#[test]
+fn harder_games_are_faster() {
+    let mut last = (f32::MAX, 0);
+    for difficulty in 0..DIFFICULTIES.len() {
+        let mut w = quiet();
+        w.set_difficulty(difficulty);
+        put(&mut w, vec2(270.0, 200.0), Vec2::ZERO, 2);
+        let mut fall = 0.0;
+        while w.balls[0].bounds().1.y < BOTTOM {
+            w.tick();
+            fall += STEP;
+        }
+        let mut w = World::new(3);
+        w.set_difficulty(difficulty);
+        let mut spawned = 0;
+        for _ in 0..(20.0 / STEP) as usize {
+            w.tick();
+            spawned += w.balls.len();
+            w.balls.clear();
+        }
+        println!("difficulty {difficulty}: falls in {fall:.2} s, {spawned} balls in 20 s");
+        assert!(fall < last.0 && spawned > last.1);
+        last = (fall, spawned);
+    }
+}
+
+/// The score counts for the easiest difficulty used, but only once there are points.
+#[test]
+fn score_counts_for_easiest_difficulty() {
+    let mut w = quiet();
+    w.set_difficulty(2);
+    assert_eq!(w.record_difficulty, 2);
+    w.score = 5;
+    w.set_difficulty(1);
+    w.set_difficulty(2);
+    assert_eq!((w.difficulty, w.record_difficulty), (2, 1));
+    w.spawn_in = 1.0;
+    let text = w.to_text();
+    assert_eq!(World::from_text(&text).unwrap().record_difficulty, 1);
+    assert!(World::from_text(&text.replacen(" 1\n", " 3\n", 1)).is_none());
+}
+
 #[test]
 fn chain_merges_pause_and_score_combo() {
     // In the dip between two big balls: 1+1 makes 2, with a 2 makes 4, with a 4 makes 8.
@@ -239,10 +282,11 @@ fn save_with_impossible_values_is_refused_or_corrected() {
 
 #[test]
 fn full_power_balls_stay_inside_and_settle_round() {
-    for level in [0, 3] {
+    for (level, difficulty) in [(0, 0), (3, 0), (3, 2)] {
         for i in 0..16 {
             let dir = Vec2::from_angle(i as f32 * std::f32::consts::TAU / 16.0);
             let mut w = quiet();
+            w.set_difficulty(difficulty);
             put(&mut w, vec2(270.0, 200.0), dir * SPEED_MAX, level);
             run(&mut w, 12.0);
             let ball = &w.balls[0];
@@ -274,7 +318,7 @@ fn colliding_balls_exchange_momentum() {
     a.push(vec2(500.0, 0.0)); // not `launch`: its extra weight would change the momentum
     for _ in 0..60 {
         for ball in [&mut a, &mut b] {
-            ball.predict();
+            ball.predict(GRAVITY);
             ball.solve_shape();
         }
         collide(&mut a, &mut b);
@@ -489,30 +533,34 @@ fn long_play_conserves_total_and_stays_stable() {
 
 #[test]
 fn pile_rests_without_collapsing() {
-    let mut w = quiet();
-    for i in 0..10u32 {
-        let x = 120.0 + (i * 97 % 300) as f32;
-        put(&mut w, vec2(x, 150.0), vec2(0.0, 300.0), i * 7 % 10);
-        run(&mut w, 0.4);
-    }
-    run(&mut w, 6.0);
-    let mut fastest = 0.0f32;
-    let mut gap = f32::MAX;
-    let min_area = w.balls.iter().map(|b| b.area_ratio()).fold(1.0, f32::min);
-    for (i, a) in w.balls.iter().enumerate() {
-        fastest = fastest.max(a.velocity().length());
-        for b in &w.balls[..i] {
-            gap = gap.min(a.center().distance(b.center()) / (radius(a.level) + radius(b.level)));
+    for difficulty in 0..DIFFICULTIES.len() {
+        let mut w = quiet();
+        w.set_difficulty(difficulty);
+        for i in 0..10u32 {
+            let x = 120.0 + (i * 97 % 300) as f32;
+            put(&mut w, vec2(x, 150.0), vec2(0.0, 300.0), i * 7 % 10);
+            run(&mut w, 0.4);
         }
+        run(&mut w, 12.0); // a last ball may still roll down slowly
+        let mut fastest = 0.0f32;
+        let mut gap = f32::MAX;
+        let min_area = w.balls.iter().map(|b| b.area_ratio()).fold(1.0, f32::min);
+        for (i, a) in w.balls.iter().enumerate() {
+            fastest = fastest.max(a.velocity().length());
+            for b in &w.balls[..i] {
+                gap = gap.min(a.center().distance(b.center()) / (radius(a.level) + radius(b.level)));
+            }
+        }
+        assert!(min_area > 0.85, "squeezed too much: {min_area}");
+        assert!(gap > 0.6, "balls overlap: {gap}");
+        assert!(fastest < 25.0, "the pile still shakes: {fastest}");
     }
-    assert!(min_area > 0.85, "squeezed too much: {min_area}");
-    assert!(gap > 0.6, "balls overlap: {gap}");
-    assert!(fastest < 25.0, "the pile still shakes: {fastest}");
 }
 
 /// A game with random shots. Prints how long it lasts and how long the physics takes per frame.
 fn random_player_game(seed: u64) {
     let mut w = World::new(seed * 104729);
+    w.set_difficulty(seed as usize % DIFFICULTIES.len());
     let mut dice = World::new(seed * 31 + 1000);
     let (mut t, mut most, mut slowest) = (0.0, 0, 0.0f64);
     while w.loss.is_none() && t < 600.0 {

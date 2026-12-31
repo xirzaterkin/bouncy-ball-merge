@@ -40,6 +40,7 @@ pub fn radius(level: u32) -> f32 {
 pub const STEP: f32 = 1.0 / 240.0;
 /// Correction rounds in each step. More is more exact, but slower.
 pub const ITERATIONS: usize = 3;
+/// For the easiest difficulty, see DIFFICULTIES.
 pub const GRAVITY: f32 = 1400.0;
 /// Part of the speed lost in each step, so that rolling balls slow down.
 pub const AIR_DRAG: f32 = 0.0005;
@@ -67,13 +68,32 @@ pub const WAITING_SIZE: f32 = 0.65;
 pub const GROW_TIME: f32 = 0.25;
 /// Time before the very first ball.
 pub const SPAWN_FIRST: f32 = 0.3;
-/// Time between new balls: it starts here, is multiplied by SPAWN_SPEEDUP after
+/// Time between new balls in the easiest difficulty: it starts here, is multiplied by SPAWN_SPEEDUP after
 /// every ball, and never goes below SPAWN_MIN.
 pub const SPAWN_START: f32 = 3.0;
 pub const SPAWN_SPEEDUP: f32 = 0.99;
 pub const SPAWN_MIN: f32 = 1.2;
 /// New balls are picked from this many of the lowest levels: 4 means 1, 2, 4 or 8.
 pub const START_LEVELS: u32 = 4;
+
+// ---- Difficulty ----
+
+/// What changes with the difficulty. Everything else is the same for all.
+pub struct Difficulty {
+    /// GRAVITY is multiplied by this, so balls fall faster.
+    pub gravity: f32,
+    /// The time between new balls is multiplied by this. Smaller means that they come sooner.
+    pub spawn_time: f32,
+}
+
+/// Choices in the settings, from easy to hard. The rest of the code uses the index in this list.
+/// The save file stores best scores for each one, so changing the length of this list
+/// also means changing `save.rs`.
+pub const DIFFICULTIES: [Difficulty; 3] = [
+    Difficulty { gravity: 1.0, spawn_time: 1.0 },
+    Difficulty { gravity: 1.5, spawn_time: 0.8 },
+    Difficulty { gravity: 2.0, spawn_time: 0.6 },
+];
 
 // ---- Launching ----
 

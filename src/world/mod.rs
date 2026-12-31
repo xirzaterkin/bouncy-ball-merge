@@ -67,8 +67,12 @@ pub struct World {
     /// The blast setting this game's score counts for: the lowest one used so far,
     /// because lower numbers make it easier to keep playing.
     pub record_level: u32,
+    /// Index in DIFFICULTIES, and the one this game's score counts for: the easiest used so far.
+    pub difficulty: usize,
+    pub record_difficulty: usize,
     events: Vec<Event>,
-    /// Time until the next new ball, and the current time between balls.
+    /// Time until the next new ball, and the current time between balls. The second one is
+    /// for the easiest difficulty; the others make it shorter.
     spawn_in: f32,
     spawn_gap: f32,
     random_state: u64,
@@ -90,6 +94,8 @@ impl World {
             loss: None,
             blast_level: TOP_LEVEL,
             record_level: TOP_LEVEL,
+            difficulty: 0,
+            record_difficulty: 0,
             events: Vec::new(),
             spawn_in: SPAWN_FIRST,
             spawn_gap: SPAWN_START,
@@ -115,6 +121,14 @@ impl World {
         }
     }
 
+    /// Works at once, also in the middle of a game.
+    pub fn set_difficulty(&mut self, difficulty: usize) {
+        self.difficulty = difficulty;
+        // Without any points yet, it is as if the game had started with this setting.
+        self.record_difficulty =
+            if self.score == 0 { difficulty } else { self.record_difficulty.min(difficulty) };
+    }
+
     /// Hands over everything that happened since the last call.
     pub fn take_events(&mut self) -> Vec<Event> {
         std::mem::take(&mut self.events)
@@ -136,7 +150,7 @@ impl World {
         self.spawn_in -= STEP;
         if self.spawn_in <= 0.0 {
             self.spawn();
-            self.spawn_in = self.spawn_gap;
+            self.spawn_in = self.spawn_gap * DIFFICULTIES[self.difficulty].spawn_time;
             self.spawn_gap = (self.spawn_gap * SPAWN_SPEEDUP).max(SPAWN_MIN);
         }
     }
