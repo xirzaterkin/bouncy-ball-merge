@@ -102,8 +102,8 @@ pub struct Difficulty {
 /// also means changing `save.rs`.
 pub const DIFFICULTIES: [Difficulty; 3] = [
     Difficulty { waiting_speed: 1, spawn_time: 1.0, line: [LINE, LINE] },
-    Difficulty { waiting_speed: 2, spawn_time: 2.5 / SPAWN_START, line: [130.0, 118.0] },
-    Difficulty { waiting_speed: 4, spawn_time: 1.08 / SPAWN_START, line: [115.0, 105.0] },
+    Difficulty { waiting_speed: 4, spawn_time: 1.08 / SPAWN_START, line: [130.0, 118.0] },
+    Difficulty { waiting_speed: 6, spawn_time: 0.7 / SPAWN_START, line: [115.0, 105.0] },
 ];
 
 // ---- Launching ----

@@ -35,8 +35,8 @@ In harder games, new balls drop in faster and come sooner, and the dashed line i
 | Difficulty | New balls | Room at the top | Good for |
 | --- | --- | --- | --- |
 | Easy | Every 3 seconds, speeding up to 1.2 | The most, and it stays that way | Waiting for the train |
-| Normal | Every 2.5 seconds, speeding up to 1 | Less, and slowly shrinking | Going for a high score |
-| Hard | Every 1.08 seconds, speeding up to 0.43 | About one row | Testing how fast you are |
+| Normal | Every 1.08 seconds, speeding up to 0.43 | Less, and slowly shrinking | Going for a high score |
+| Hard | Every 0.7 seconds, speeding up to 0.28 | About one row | Testing how fast you are |
 
 <p>
   <img src="docs/images/difficulty-easy.png" width="24%" alt="Easy: the line is low and there is plenty of room at the top">
@@ -48,7 +48,7 @@ Each difficulty keeps its own best scores. Switch in the pause menu whenever you
 ## New in 1.6
 
 - Balls above the line merge again: equal numbers merge when they touch, and also when a launched ball passes an equal one. This makes combos easier.
-- New balls come less often, so there is time to aim.
+- In Easy, new balls come less often, so there is time to aim. Since 1.6.1, Normal and Hard are faster and more of a challenge.
 
 <p>
   <img src="docs/images/merge-above.png" width="24%" alt="Two balls above the line are merging">

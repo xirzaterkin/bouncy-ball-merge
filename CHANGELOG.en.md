@@ -2,6 +2,17 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.6.1
+
+- Normal and Hard are harder; Easy stays the same:
+
+  | Difficulty | Falling speed of new balls | Time between new balls |
+  | --- | --- | --- |
+  | Normal | 4x (was 2) | 1.08 seconds, at least 0.43 (was 2.5 and 1) |
+  | Hard | 6x (was 4) | 0.7 seconds, at least 0.28 (was 1.08 and 0.43) |
+
+- The pause menu shows the version number at the bottom.
+
 ## 1.6.0
 
 - Balls above the dashed line merge again, as in 1.3.0. A launched ball also merges with an equal waiting one when it passes.

@@ -19,6 +19,9 @@ const ROW_X: [f32; 2] = [50.0, 440.0];
 /// Space between the edge of a button and its text.
 const PADDING: f32 = 6.0;
 
+/// Shown in the pause menu. Comes from Cargo.toml.
+const VERSION: &str = concat!("v", env!("CARGO_PKG_VERSION"));
+
 const PAUSE: Rect = Rect::new(440.0, -62.0, 70.0, 70.0);
 const RESUME: Rect = Rect::new(110.0, 535.0, 320.0, 70.0);
 const RESTART: Rect = Rect::new(110.0, 620.0, 320.0, 70.0);
@@ -123,7 +126,7 @@ pub fn draw(view: &View, fonts: &Fonts, skin: &LoadedSkin, game: &Game) {
         ui.draw_panel(270.0, 450.0);
         ui.draw_game_over(game);
     } else if game.paused {
-        ui.draw_panel(185.0, 660.0);
+        ui.draw_panel(185.0, 680.0);
         match game.page {
             Page::Main => ui.draw_pause_menu(game),
             Page::Skins => ui.draw_skin_menu(skin),
@@ -222,6 +225,7 @@ impl Ui<'_> {
         self.button(DEMO, texts.demo, GREY);
         self.box_with_text(page_rect(0), texts.skin, 26.0, GREY, WHITE);
         self.box_with_text(page_rect(1), texts.language, 26.0, GREY, WHITE);
+        self.line(VERSION, 846.0, 20.0, MUTED);
     }
 
     /// The choices, and below them all balls from 1 to 2048 in the chosen skin.

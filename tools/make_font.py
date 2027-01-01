@@ -21,7 +21,7 @@ FONTS = {
 }
 
 # Numbers are put together while the game runs, and "H" is used to center text.
-characters = {typeface: set("0123456789 x+H") for typeface in FONTS}
+characters = {typeface: set("0123456789 x+Hv.") for typeface in FONTS}
 for path in (ROOT / "src/text").glob("*.rs"):
     source = path.read_text(encoding="utf-8")
     if typeface := re.search(r"typeface: Typeface::(\w+)", source):

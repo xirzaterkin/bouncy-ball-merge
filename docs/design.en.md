@@ -28,8 +28,8 @@ It is chosen in the pause menu and starts at the easiest. The numbers are in `DI
 | Difficulty | Falling speed of new balls | Time between new balls | Height above the line |
 | --- | --- | --- | --- |
 | Easy | 1x | 3 seconds, at least 1.2 | 105 |
-| Normal | 2x | 2.5 seconds, at least 1 | shrinks from 90 to 78 |
-| Hard | 4x | 1.08 seconds, at least 0.43 | shrinks from 75 to 65 |
+| Normal | 4x | 1.08 seconds, at least 0.43 | shrinks from 90 to 78 |
+| Hard | 6x | 0.7 seconds, at least 0.28 | shrinks from 75 to 65 |
 
 - The dashed line rises as new balls come faster, and stops when they come at full speed. It moves slowly (`LINE_SPEED`), so that it does not throw waiting balls around.
 - Only the balls above the dashed line get faster, by running more physics steps for them (`waiting_speed`). Launched balls move at the same speed in every difficulty, so aiming always feels the same.
