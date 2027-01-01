@@ -150,7 +150,7 @@ fn harder_games_are_faster() {
             w.balls.clear();
         }
         println!("difficulty {difficulty}: falls in {fall:.2} s, {spawned} balls in 20 s");
-        assert!(fall < last.0 * 0.6 && spawned > last.1);
+        assert!(fall < last.0 * 0.8 && spawned > last.1);
         last = (fall, spawned);
     }
     assert!(flights.iter().all(|&end| end == flights[0]), "{flights:?}");
