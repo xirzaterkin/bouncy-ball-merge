@@ -62,8 +62,8 @@ pub const WOBBLE_DAMPING: f32 = 0.012;
 
 // ---- New balls ----
 
-/// Height of the dashed line in the easiest difficulty. New balls wait above it, where nothing
-/// merges; the pile below must stay under it. Smaller numbers are higher up.
+/// Height of the dashed line in the easiest difficulty. New balls wait above it until they are
+/// launched; the pile below must stay under it. Smaller numbers are higher up.
 pub const LINE: f32 = 145.0;
 /// Speed at which the line moves to its place when that changes.
 pub const LINE_SPEED: f32 = 25.0;
@@ -101,9 +101,9 @@ pub struct Difficulty {
 /// The save file stores best scores for each one, so changing the length of this list
 /// also means changing `save.rs`.
 pub const DIFFICULTIES: [Difficulty; 3] = [
-    Difficulty { waiting_speed: 1, spawn_time: 0.45, line: [LINE, LINE] },
-    Difficulty { waiting_speed: 2, spawn_time: 0.36, line: [130.0, 118.0] },
-    Difficulty { waiting_speed: 4, spawn_time: 0.28, line: [115.0, 105.0] },
+    Difficulty { waiting_speed: 1, spawn_time: 1.0, line: [LINE, LINE] },
+    Difficulty { waiting_speed: 2, spawn_time: 2.5 / SPAWN_START, line: [130.0, 118.0] },
+    Difficulty { waiting_speed: 4, spawn_time: 1.08 / SPAWN_START, line: [115.0, 105.0] },
 ];
 
 // ---- Launching ----

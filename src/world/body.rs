@@ -97,13 +97,19 @@ impl Body {
         self.inv_mass / (self.size * self.size * (1.0 + self.thrust))
     }
 
-    /// The ball made from two equal ones, in the middle between them. It starts small and swells up.
+    /// The ball made from two equal ones, in the middle between them. It starts small and
+    /// swells up. If one of them was launched, the new ball counts as launched and keeps its speed.
     pub fn merged(a: &Body, b: &Body) -> Self {
         let center = (a.center() + b.center()) / 2.0;
-        let vel = (a.velocity() + b.velocity()) / 2.0;
+        let vel = match (a.waiting, b.waiting) {
+            (true, false) => b.velocity(),
+            (false, true) => a.velocity(),
+            _ => (a.velocity() + b.velocity()) / 2.0,
+        };
         let mut body = Self::new(center, a.level + 1);
+        body.waiting = a.waiting && b.waiting;
         body.cooldown = MERGE_PAUSE;
-        body.size = a.size.max(b.size);
+        body.size = if body.waiting { WAITING_SIZE } else { a.size.max(b.size) };
         body.thrust = a.thrust.max(b.thrust);
         for p in &mut body.points {
             p.pos = center + p.rest * MERGE_START * body.size;

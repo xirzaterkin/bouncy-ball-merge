@@ -27,9 +27,9 @@ It is chosen in the pause menu and starts at the easiest. The numbers are in `DI
 
 | Difficulty | Falling speed of new balls | Time between new balls | Height above the line |
 | --- | --- | --- | --- |
-| Easy | 1x | 1.35 seconds, at least 0.54 | 105 |
-| Normal | 2x | 1.08 seconds, at least 0.43 | shrinks from 90 to 78 |
-| Hard | 4x | 0.84 seconds, at least 0.34 | shrinks from 75 to 65 |
+| Easy | 1x | 3 seconds, at least 1.2 | 105 |
+| Normal | 2x | 2.5 seconds, at least 1 | shrinks from 90 to 78 |
+| Hard | 4x | 1.08 seconds, at least 0.43 | shrinks from 75 to 65 |
 
 - The dashed line rises as new balls come faster, and stops when they come at full speed. It moves slowly (`LINE_SPEED`), so that it does not throw waiting balls around.
 - Only the balls above the dashed line get faster, by running more physics steps for them (`waiting_speed`). Launched balls move at the same speed in every difficulty, so aiming always feels the same.
@@ -41,12 +41,12 @@ It is chosen in the pause menu and starts at the easiest. The numbers are in `DI
 
 - Numbers start at 1 and double with each merge. Each step makes the radius 1.2 times as big (`RADIUS_GROWTH`), up to 2048. After that, balls stay the same size.
 - Waiting balls are shrunk to 65% (`WAITING_SIZE`) and grow back quickly after launch. The waiting area is low, and otherwise they would not fit.
-- Launched balls fly past waiting ones without hitting them, so that nothing is knocked away by accident.
+- Launched balls fly past waiting ones without hitting them, so that nothing is knocked away by accident. Equal numbers still merge, except for the ball the player is aiming with.
 - A ball launched with force is heavier for a while (`THRUST`), so that it can push others away. This wears off within 1.5 seconds.
 
 ## Merging and points
 
-- Balls only merge below the dashed line. Those above it just push each other, and pile up unless they are launched.
+- Balls merge both above and below the dashed line. Two waiting balls make a new waiting one. If one of them was launched, the new ball keeps flying.
 - A new merged ball waits 0.3 seconds before it can merge again (`MERGE_PAUSE`). Without this pause, a chain of merges would be too fast to follow.
 - Each merge scores the new number x the combo. A merge within 1.2 seconds of the last one continues the combo (`COMBO_TIME`). For example, making 2, 4 and 8 in a row scores 2x1 + 4x2 + 8x3 = 34 points.
 - The new ball pushes the balls around it away a little.

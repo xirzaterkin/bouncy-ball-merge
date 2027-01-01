@@ -2,6 +2,19 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.6.0
+
+- Balls above the dashed line merge again, as in 1.3.0. A launched ball also merges with an equal waiting one when it passes.
+- New balls come less often:
+
+  | Difficulty | Time between new balls before | Now |
+  | --- | --- | --- |
+  | Easy | 1.35 seconds, at least 0.54 | 3 seconds, at least 1.2 |
+  | Normal | 1.08 seconds, at least 0.43 | 2.5 seconds, at least 1 |
+  | Hard | 0.84 seconds, at least 0.34 | 1.08 seconds, at least 0.43 |
+
+- The launch speed, the falling speed above the line and the place of the line stay the same.
+
 ## 1.5.2
 
 - The old rule for the balls at the top is back: the game ends when the center of a waiting ball has been above the container for 2 seconds. Sticking out a little is fine. This replaces the rule from 1.5.0, where any part outside ended the game at once.

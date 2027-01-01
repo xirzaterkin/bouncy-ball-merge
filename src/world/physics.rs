@@ -48,21 +48,32 @@ pub struct Bump {
 }
 
 impl World {
-    /// Moves the launched balls, then merges equal ones that touched.
+    /// Moves the launched balls, then merges equal ones that touched. Launched balls fly past
+    /// waiting ones, but merge with equal numbers on their way.
     pub(super) fn launched_step(&mut self) {
-        let touching = self.move_balls(false, GRAVITY, STEP, &container_walls());
+        let mut touching = self.move_balls(false, GRAVITY, STEP, &container_walls());
+        for (i, b) in self.balls.iter().enumerate() {
+            for (j, a) in self.balls[..i].iter().enumerate() {
+                let overlap = || a.center().distance(b.center()) < 0.85 * (a.radius() + b.radius());
+                if a.waiting != b.waiting && can_merge(a, b, self.blast_level) && overlap() {
+                    touching.push((j, i));
+                }
+            }
+        }
         self.merge(&touching);
     }
 
-    /// Moves the waiting balls: the harder the game, the faster.
+    /// Moves and merges the waiting balls: the harder the game, the faster they move.
     pub(super) fn waiting_step(&mut self) {
         let steps = DIFFICULTIES[self.difficulty].waiting_speed;
         for _ in 0..steps {
-            self.move_balls(true, WAITING_GRAVITY, STEP / steps as f32, &waiting_walls(self.line));
+            let time = STEP / steps as f32;
+            let touching = self.move_balls(true, WAITING_GRAVITY, time, &waiting_walls(self.line));
+            self.merge(&touching);
         }
     }
 
-    /// One physics step for either the waiting or the launched balls. The two never touch each other.
+    /// One physics step for either the waiting or the launched balls. The two do not push each other.
     /// Moves them, corrects their positions a few times (shape, other balls, walls) and works out
     /// the new speeds. `time` is how much their timers advance. Returns the pairs that can merge.
     fn move_balls(&mut self, waiting: bool, gravity: f32, time: f32, walls: &[Wall]) -> Vec<(usize, usize)> {
@@ -125,13 +136,7 @@ impl World {
                 if a.waiting != b.waiting || !collide(a, b) {
                     continue;
                 }
-                // Nothing merges above the dashed line.
-                let below_line = !a.waiting && a.center().y.min(b.center().y) > self.line;
-                let can_merge = below_line
-                    && a.level == b.level
-                    && a.level < self.blast_level.min(MAX_LEVEL)
-                    && a.cooldown + b.cooldown == 0.0;
-                if can_merge {
+                if can_merge(a, b, self.blast_level) {
                     pairs.push((j, i));
                 } else if first_round && a.quiet == 0.0 && b.quiet == 0.0 {
                     // Balls resting against each other have almost no speed towards each other.
@@ -146,6 +151,11 @@ impl World {
             }
         }
     }
+}
+
+/// Equal numbers merge, except right after another merge or when they are about to blow up.
+fn can_merge(a: &Body, b: &Body, blast_level: u32) -> bool {
+    a.level == b.level && a.level < blast_level.min(MAX_LEVEL) && a.cooldown + b.cooldown == 0.0
 }
 
 /// From 0 to 1, or None if the hit is too slow to count.

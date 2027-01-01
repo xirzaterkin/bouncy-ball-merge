@@ -34,9 +34,9 @@ In harder games, new balls drop in faster and come sooner, and the dashed line i
 
 | Difficulty | New balls | Room at the top | Good for |
 | --- | --- | --- | --- |
-| Easy | Every 1.35 seconds, speeding up to 0.54 | The most, and it stays that way | Getting the hang of it |
-| Normal | Every 1.08 seconds, speeding up to 0.43 | Less, and slowly shrinking | Going for a high score |
-| Hard | Every 0.84 seconds, speeding up to 0.34 | About one row | Testing how fast you are |
+| Easy | Every 3 seconds, speeding up to 1.2 | The most, and it stays that way | Waiting for the train |
+| Normal | Every 2.5 seconds, speeding up to 1 | Less, and slowly shrinking | Going for a high score |
+| Hard | Every 1.08 seconds, speeding up to 0.43 | About one row | Testing how fast you are |
 
 <p>
   <img src="docs/images/difficulty-easy.png" width="24%" alt="Easy: the line is low and there is plenty of room at the top">
@@ -45,20 +45,19 @@ In harder games, new balls drop in faster and come sooner, and the dashed line i
 
 Each difficulty keeps its own best scores. Switch in the pause menu whenever you like.
 
-## New in 1.5
+## New in 1.6
 
-- New balls drop in faster at the top: Easy is now as fast as Hard used to be, Normal is twice as fast as that, and Hard 4 times.
-- Fixed in 1.5.1: in 1.5.0, launched balls sped up as well. They now fly at their original speed in every difficulty.
-- Back to the old rule in 1.5.2: a ball at the top may stick out a little. The game ends only when its center has been pushed out for 2 seconds. New balls are 1 to 8 again, too.
+- Balls above the line merge again: equal numbers merge when they touch, and also when a launched ball passes an equal one. This makes combos easier.
+- New balls come less often, so there is time to aim.
 
 <p>
-  <img src="docs/images/game-over.png" width="24%" alt="Balls have been pushed out of the top and the game is over">
+  <img src="docs/images/merge-above.png" width="24%" alt="Two balls above the line are merging">
 </p>
 
 ## How to play
 
 - Soft numbered balls keep appearing at the top. Hold one, pull back like a slingshot and let go: it shoots off the opposite way, and the further you pull, the harder it flies.
-- When two balls with the same number touch below the dashed line, they merge into a bigger one with twice the number. Above the line nothing merges, so shoot the balls down before too many pile up.
+- When two balls with the same number touch, they merge into a bigger one with twice the number. This also works above the dashed line.
 - Merge again quickly to build a combo. The longer the chain, the more points you get, the bigger the smoke, the higher the notes and the stronger the buzz.
 - A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
 - The game ends when the pile rises above the dashed line, or when a ball at the top gets pushed out. There are no levels and no energy bars: your only rival is your own best score.
