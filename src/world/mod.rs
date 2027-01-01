@@ -46,7 +46,7 @@ pub enum Event {
 pub enum Loss {
     /// The pile below went over the dashed line.
     PiledUp,
-    /// A part of a waiting ball was outside the top.
+    /// A waiting ball was pushed out of the top.
     PushedOut,
 }
 
@@ -206,12 +206,8 @@ impl World {
     fn check_loss(&mut self) {
         let line = self.line;
         for ball in &mut self.balls {
-            let limit = if ball.waiting { TOP } else { line };
-            let is_over = ball.bounds().0.y < limit;
-            let pushed_out = is_over && ball.waiting && ball.entered;
-            ball.entered |= !is_over;
-            ball.over = if is_over { ball.over + STEP } else { 0.0 };
-            if pushed_out || ball.over >= over_time(ball) {
+            ball.over = if is_over_limit(ball, line) { ball.over + STEP } else { 0.0 };
+            if ball.over >= OVER_TIME {
                 self.aim = None;
                 self.loss = Some(if ball.waiting { Loss::PushedOut } else { Loss::PiledUp });
             }
@@ -219,13 +215,12 @@ impl World {
     }
 
     /// How close the worst ball is to losing the game, 0 to 1: (pile below, waiting balls).
-    /// Waiting balls count from half their time on, because every new ball starts outside.
     pub fn danger(&self) -> (f32, f32) {
         let worst = |waiting| {
             let balls = self.balls.iter().filter(|b| b.waiting == waiting);
-            balls.map(|b| b.over / over_time(b)).fold(0.0, f32::max)
+            balls.map(|b| b.over / OVER_TIME).fold(0.0, f32::max)
         };
-        (worst(false), (worst(true) * 2.0 - 1.0).max(0.0))
+        (worst(false), worst(true))
     }
 
     /// A random number from 0 to 1 (the "xorshift" method). Its state is saved with the
@@ -238,13 +233,13 @@ impl World {
     }
 }
 
-/// How long a ball may stay over its limit: the top of the container for waiting balls,
-/// the dashed line for all others.
-fn over_time(ball: &Body) -> f32 {
+/// Waiting balls must keep their center inside the container. The top of all other
+/// balls must stay below the dashed line.
+fn is_over_limit(ball: &Body, line: f32) -> bool {
     if ball.waiting {
-        ENTER_TIME
+        ball.center().y < TOP
     } else {
-        OVER_TIME
+        ball.bounds().0.y < line
     }
 }
 

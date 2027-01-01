@@ -112,7 +112,7 @@ fn spawns_speed_up_to_a_limit() {
     let mut w = World::new(3);
     play(&mut w, SPAWN_FIRST + SPAWN_START * DIFFICULTIES[0].spawn_time + 0.1);
     assert_eq!(w.balls.len(), 2);
-    assert!(w.balls.iter().all(|b| number(b.level) <= 4));
+    assert!(w.balls.iter().all(|b| number(b.level) <= 8));
     for _ in 0..200 {
         w.spawn_in = 0.0;
         w.tick();
@@ -271,31 +271,24 @@ fn line_rises_with_difficulty_and_time() {
     assert!(w.loss.is_none() && w.balls.iter().all(|b| b.bounds().1.y < w.line + 1.5));
 }
 
-/// Any part outside the top loses at once, but a new ball gets time to fall in.
+/// A waiting ball may stick out of the top. It loses only with its center outside, and not at once.
 #[test]
-fn sticking_out_of_the_top_loses() {
-    for difficulty in 0..DIFFICULTIES.len() {
+fn waiting_ball_loses_when_its_center_stays_outside() {
+    for (center, loss) in [(TOP + 5.0, None), (TOP - 5.0, Some(Loss::PushedOut))] {
         let mut w = quiet();
-        w.set_difficulty(difficulty);
-        w.spawn();
-        play(&mut w, 1.0);
-        assert_eq!((w.balls.len(), w.loss), (1, None));
-        // Inside, pushed up so that a small part is out while the center is still far inside.
-        w.balls[0].push(vec2(0.0, -900.0));
-        while w.loss.is_none() && w.balls[0].center().y > TOP {
-            w.tick();
+        // Checks only this rule, so the ball does not move.
+        w.balls.push(Body::waiting(vec2(270.0, center), 2));
+        assert!(w.balls[0].bounds().0.y < TOP);
+        let steps = (OVER_TIME / STEP) as usize;
+        for _ in 0..steps - 10 {
+            w.check_loss();
         }
-        assert_eq!(w.loss, Some(Loss::PushedOut));
-        assert!(w.balls[0].center().y > TOP);
+        assert_eq!(w.loss, None);
+        for _ in 0..20 {
+            w.check_loss();
+        }
+        assert_eq!(w.loss, loss);
     }
-    // A ball that never gets in, because others are in the way.
-    let mut w = quiet();
-    w.balls.push(Body::waiting(vec2(270.0, TOP - 200.0), 2));
-    w.balls[0].push(vec2(0.0, -1500.0));
-    play(&mut w, ENTER_TIME - 0.05);
-    assert_eq!(w.loss, None);
-    play(&mut w, 0.1);
-    assert_eq!(w.loss, Some(Loss::PushedOut));
 }
 
 #[test]

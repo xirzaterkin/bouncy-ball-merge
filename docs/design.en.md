@@ -14,12 +14,10 @@ An offline game for commuting, queueing or any dull moment. There is no pressure
 
 ## How a game goes
 
-1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2 or 4 (`START_LEVELS`), if possible in a free place (`SPAWN_PLACES`). Each comes 1% sooner than the one before (`SPAWN_SPEEDUP`), up to a limit; the times depend on the difficulty.
+1. New balls come out of the top of the container and wait above the dashed line. Their number is 1, 2, 4 or 8 (`START_LEVELS`), if possible in a free place (`SPAWN_PLACES`). Each comes 1% sooner than the one before (`SPAWN_SPEEDUP`), up to a limit; the times depend on the difficulty.
 2. The player holds any of them, pulls back and lets go. The further the pull, the faster the ball. A pull of 220 gives full power (`DRAG_MAX`); one shorter than 15 is cancelled (`DRAG_MIN`).
 3. The ball falls into the container and pushes against the others. Equal numbers merge.
-4. The game is lost in either of these cases:
-   - Any part of a waiting ball is above the container. This counts at once. New balls fall in from above and must be all the way in after 0.6 seconds (`ENTER_TIME`); one that finds no room also loses the game.
-   - The pile below stays higher than the dashed line for 2 seconds (`OVER_TIME`). Balls are launched from above the line and may bounce back over it, so they need some time. Shortly before the end, the ball and the line turn red.
+4. The game is lost when one of these lasts for 2 seconds (`OVER_TIME`): the pile below is higher than the dashed line, or the center of a waiting ball has been pushed out of the top. Shortly before that, the ball and the line turn red.
 
 Lengths are in "world units". The whole picture is always 540 x 1040 units and is scaled to fit the screen, so the game feels the same on every phone.
 
@@ -35,7 +33,7 @@ It is chosen in the pause menu and starts at the easiest. The numbers are in `DI
 
 - The dashed line rises as new balls come faster, and stops when they come at full speed. It moves slowly (`LINE_SPEED`), so that it does not throw waiting balls around.
 - Only the balls above the dashed line get faster, by running more physics steps for them (`waiting_speed`). Launched balls move at the same speed in every difficulty, so aiming always feels the same.
-- A height of 65 is just enough for a 4. With less, new balls would stick out of the top as soon as they come in.
+- A height of 65 is just enough for an 8. With less, new balls would stick out of the top as soon as they come in.
 - A change works at once, without a restart.
 - Each difficulty has its own best scores. If it is changed during a game, the score counts for the easiest one used. As long as there are no points yet, it is as if the game had started with the new choice.
 

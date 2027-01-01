@@ -2,6 +2,11 @@
 
 [中文](CHANGELOG.md) | English
 
+## 1.5.2
+
+- The old rule for the balls at the top is back: the game ends when the center of a waiting ball has been above the container for 2 seconds. Sticking out a little is fine. This replaces the rule from 1.5.0, where any part outside ended the game at once.
+- New balls are 1, 2, 4 or 8 again. In 1.5.0, 4 was the biggest.
+
 ## 1.5.1
 
 - Fixed: in 1.5.0, launched balls also became faster with the difficulty. Now only the new balls that drop in at the top speed up. Launching, flying and falling are back to the speed of 1.0.0 in every difficulty.

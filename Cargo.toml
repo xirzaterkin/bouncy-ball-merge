@@ -1,6 +1,6 @@
 [package]
 name = "bouncy-ball-merge"
-version = "1.5.1"
+version = "1.5.2"
 description = "弹球游戏: launch soft balls and merge equal numbers"
 license = "MIT"
 edition = "2021"

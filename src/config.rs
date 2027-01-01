@@ -78,8 +78,8 @@ pub const SPAWN_FIRST: f32 = 0.3;
 pub const SPAWN_START: f32 = 3.0;
 pub const SPAWN_SPEEDUP: f32 = 0.99;
 pub const SPAWN_MIN: f32 = 1.2;
-/// New balls are picked from this many of the lowest levels: 3 means 1, 2 or 4.
-pub const START_LEVELS: u32 = 3;
+/// New balls are picked from this many of the lowest levels: 4 means 1, 2, 4 or 8.
+pub const START_LEVELS: u32 = 4;
 /// A new ball takes the roomiest of this many random places.
 pub const SPAWN_PLACES: usize = 8;
 
@@ -139,12 +139,8 @@ pub const MERGE_PUSH_SPEED: f32 = 260.0;
 
 // ---- Losing ----
 
-/// The game is lost when a launched ball stays over the dashed line for this long.
-/// It needs some time, because balls start above the line and may bounce over it.
+/// The game is lost when a ball stays over the limit for this long.
 pub const OVER_TIME: f32 = 2.0;
-/// New balls fall in from above the container. One that is not all the way in after this time has
-/// no room, and the game is lost. Once inside, any part that sticks out loses at once.
-pub const ENTER_TIME: f32 = 0.6;
 
 // ---- Big blast ----
 

@@ -47,13 +47,12 @@ Each difficulty keeps its own best scores. Switch in the pause menu whenever you
 
 ## New in 1.5
 
-- New balls are never bigger than 4.
-- The game ends as soon as any part of a waiting ball sticks out of the top.
 - New balls drop in faster at the top: Easy is now as fast as Hard used to be, Normal is twice as fast as that, and Hard 4 times.
 - Fixed in 1.5.1: in 1.5.0, launched balls sped up as well. They now fly at their original speed in every difficulty.
+- Back to the old rule in 1.5.2: a ball at the top may stick out a little. The game ends only when its center has been pushed out for 2 seconds. New balls are 1 to 8 again, too.
 
 <p>
-  <img src="docs/images/sticking-out.png" width="24%" alt="A waiting ball sticks out of the top and the game is over">
+  <img src="docs/images/game-over.png" width="24%" alt="Balls have been pushed out of the top and the game is over">
 </p>
 
 ## How to play
@@ -62,7 +61,7 @@ Each difficulty keeps its own best scores. Switch in the pause menu whenever you
 - When two balls with the same number touch below the dashed line, they merge into a bigger one with twice the number. Above the line nothing merges, so shoot the balls down before too many pile up.
 - Merge again quickly to build a combo. The longer the chain, the more points you get, the bigger the smoke, the higher the notes and the stronger the buzz.
 - A ball that reaches 2048 wobbles more and more, then bursts for 20,480 points. Can't wait? The pause menu lets you set it off as early as 128.
-- The game ends when the pile rises above the dashed line, or when any part of a ball at the top gets pushed out. There are no levels and no energy bars: your only rival is your own best score.
+- The game ends when the pile rises above the dashed line, or when a ball at the top gets pushed out. There are no levels and no energy bars: your only rival is your own best score.
 
 ## Features
 
